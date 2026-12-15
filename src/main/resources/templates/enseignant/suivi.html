@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Suivi du stage')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<a th:href="@{/enseignant/{id}/etudiants(id=${enseignantId})}">&larr; Mes étudiants</a>
+<p th:if="${message}" th:text="${message}" style="color:green"></p>
+<p th:if="${erreur}" th:text="${erreur}" style="color:red"></p>
+
+<h1 th:text="'Suivi : ' + ${stage.etudiantNomComplet}"></h1>
+<p><b>Sujet :</b> <span th:text="${stage.sujet}"></span><br>
+   <b>Entreprise :</b> <span th:text="${stage.entrepriseNom}"></span>
+   (tuteur : <span th:text="${stage.tuteurEntreprise} ?: '-'"></span>)<br>
+   <b>Période :</b>
+   <span th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy')}"></span> au
+   <span th:text="${#temporals.format(stage.dateFin, 'dd/MM/yyyy')}"></span><br>
+   <b>Statut :</b> <span th:text="${stage.statut}"></span>
+   &nbsp; <b>Avancement :</b> <span th:text="${stage.pourcentageAvancement + ' %'}"></span></p>
+
+<h2>Étapes de progression</h2>
+<table border="1">
+  <tr><th>Ordre</th><th>Titre</th><th>Échéance</th><th>Statut</th><th>Commentaire</th></tr>
+  <tr th:each="e : ${etapes}">
+    <td th:text="${e.ordre}"></td>
+    <td th:text="${e.titre}"></td>
+    <td th:text="${e.dateEcheance} ? ${#temporals.format(e.dateEcheance, 'dd/MM/yyyy')} : '-'"></td>
+    <td th:text="${e.statut}"></td>
+    <td th:text="${e.commentaireValidation} ?: '-'"></td>
+  </tr>
+  <tr th:if="${#lists.isEmpty(etapes)}"><td colspan="5">Aucune étape</td></tr>
+</table>
+
+<h2>Réunions de suivi</h2>
+<table border="1">
+  <tr><th>Date</th><th>Lieu</th><th>Ordre du jour</th><th>Statut</th><th>Compte rendu</th></tr>
+  <tr th:each="r : ${reunions}">
+    <td th:text="${#temporals.format(r.dateHeure, 'dd/MM/yyyy HH:mm')}"></td>
+    <td th:text="${r.lieu}"></td>
+    <td th:text="${r.ordreDuJour}"></td>
+    <td th:text="${r.statut}"></td>
+    <td th:text="${r.compteRendu} ?: '-'"></td>
+  </tr>
+  <tr th:if="${#lists.isEmpty(reunions)}"><td colspan="5">Aucune réunion</td></tr>
+</table>
+
+<h2>Observations et recommandations</h2>
+<table border="1">
+  <tr><th>Date</th><th>Type</th><th>Contenu</th><th>Auteur</th></tr>
+  <tr th:each="o : ${observations}">
+    <td th:text="${#temporals.format(o.dateCreation, 'dd/MM/yyyy')}"></td>
+    <td th:text="${o.type}"></td>
+    <td th:text="${o.contenu}"></td>
+    <td th:text="${o.auteurNomComplet}"></td>
+  </tr>
+  <tr th:if="${#lists.isEmpty(observations)}"><td colspan="4">Aucune observation</td></tr>
+</table>
+
+<h2>Avancements déclarés par l'étudiant</h2>
+<table border="1">
+  <tr><th>Date</th><th>Description</th><th>%</th><th>Étape</th></tr>
+  <tr th:each="a : ${avancements}">
+    <td th:text="${#temporals.format(a.dateDeclaration, 'dd/MM/yyyy')}"></td>
+    <td th:text="${a.description}"></td>
+    <td th:text="${a.pourcentage}"></td>
+    <td th:text="${a.etapeTitre} ?: '-'"></td>
+  </tr>
+  <tr th:if="${#lists.isEmpty(avancements)}"><td colspan="4">Aucun avancement</td></tr>
+</table>
+
+<h2>Livrables</h2>
+<table border="1">
+  <tr><th>Date</th><th>Titre</th><th>Description</th><th>Lien</th></tr>
+  <tr th:each="l : ${livrables}">
+    <td th:text="${#temporals.format(l.dateDepot, 'dd/MM/yyyy')}"></td>
+    <td th:text="${l.titre}"></td>
+    <td th:text="${l.description} ?: '-'"></td>
+    <td><a th:href="${l.lien}" target="_blank">Ouvrir</a></td>
+  </tr>
+  <tr th:if="${#lists.isEmpty(livrables)}"><td colspan="4">Aucun livrable</td></tr>
+</table>
+</body>
+</html>
