@@ -12,6 +12,8 @@ import tn.iit.gestionstages.dto.EtudiantResponse;
 import tn.iit.gestionstages.exception.BusinessException;
 import tn.iit.gestionstages.exception.ResourceNotFoundException;
 import tn.iit.gestionstages.service.EnseignantService;
+import org.springframework.context.annotation.Lazy;
+import tn.iit.gestionstages.service.EtudiantService;
 
 /** TEMPORAIRE : à supprimer quand l'implémentation de Chaima sera dans main. */
 @Service
@@ -19,8 +21,10 @@ public class FakeEnseignantService implements EnseignantService {
 
     private final List<EnseignantResponse> enseignants = new ArrayList<>();
     private final AtomicLong sequence = new AtomicLong();
+    private final EtudiantService etudiantService;
 
-    public FakeEnseignantService() {
+    public FakeEnseignantService(@Lazy EtudiantService etudiantService) {
+    	this.etudiantService = etudiantService;
         enseignants.add(new EnseignantResponse(sequence.incrementAndGet(), "Trabelsi", "Mohamed",
                 "m.trabelsi@iit.tn", "Maître assistant", "Informatique", 1));
         enseignants.add(new EnseignantResponse(sequence.incrementAndGet(), "Mansouri", "Leila",
@@ -73,6 +77,8 @@ public class FakeEnseignantService implements EnseignantService {
     @Override
     public List<EtudiantResponse> findEtudiantsAffectes(Long enseignantId) {
         findById(enseignantId);
-        return List.of();
+        return etudiantService.findAll().stream()
+                .filter(e -> enseignantId.equals(e.encadrantId()))
+                .toList();
     }
 }
