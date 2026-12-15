@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tableau de bord')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<h1>Tableau de bord</h1>
+
+<h2>Chiffres clés</h2>
+<table border="1">
+  <tr><th>Stages</th><th>Étudiants</th><th>Enseignants</th><th>Entreprises</th></tr>
+  <tr>
+    <td th:text="${stats.totalStages}"></td>
+    <td th:text="${stats.totalEtudiants}"></td>
+    <td th:text="${stats.totalEnseignants}"></td>
+    <td th:text="${stats.totalEntreprises}"></td>
+  </tr>
+</table>
+
+<h2>À surveiller</h2>
+<ul>
+  <li>Étudiants sans encadrant : <b th:text="${stats.etudiantsSansEncadrant}"></b>
+      <a th:href="@{/admin/etudiants}">voir</a></li>
+  <li>Étudiants sans stage : <b th:text="${stats.etudiantsSansStage}"></b></li>
+  <li>Avancement moyen :
+      <b th:text="${#numbers.formatDecimal(stats.avancementMoyen, 1, 1)} + ' %'"></b></li>
+</ul>
+
+<h2>Stages par statut</h2>
+<table border="1">
+  <tr><th>Statut</th><th>Nombre</th></tr>
+  <tr th:each="entree : ${stats.stagesParStatut}">
+    <td><a th:href="@{/admin/stages(statut=${entree.key})}" th:text="${entree.key}"></a></td>
+    <td th:text="${entree.value}"></td>
+  </tr>
+</table>
+
+<h2>Stages par entreprise</h2>
+<table border="1">
+  <tr><th>Entreprise</th><th>Nombre</th></tr>
+  <tr th:each="entree : ${stats.stagesParEntreprise}">
+    <td th:text="${entree.key}"></td>
+    <td th:text="${entree.value}"></td>
+  </tr>
+  <tr th:if="${#maps.isEmpty(stats.stagesParEntreprise)}">
+    <td colspan="2">Aucun stage</td>
+  </tr>
+</table>
+</body>
+</html>
