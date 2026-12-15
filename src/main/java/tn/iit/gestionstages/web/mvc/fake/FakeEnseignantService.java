@@ -1,26 +1,35 @@
 package tn.iit.gestionstages.web.mvc.fake;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.stereotype.Service;
 
 import tn.iit.gestionstages.dto.EnseignantRequest;
 import tn.iit.gestionstages.dto.EnseignantResponse;
 import tn.iit.gestionstages.dto.EtudiantResponse;
+import tn.iit.gestionstages.exception.BusinessException;
 import tn.iit.gestionstages.exception.ResourceNotFoundException;
 import tn.iit.gestionstages.service.EnseignantService;
 
-/** TEMPORAIRE : à compléter quand vous ferez les écrans des enseignants. */
+/** TEMPORAIRE : à supprimer quand l'implémentation de Chaima sera dans main. */
 @Service
 public class FakeEnseignantService implements EnseignantService {
 
-    private final List<EnseignantResponse> enseignants = List.of(
-        new EnseignantResponse(1L, "Trabelsi", "Mohamed", "m.trabelsi@iit.tn", "Maître assistant", "Informatique", 1),
-        new EnseignantResponse(2L, "Mansouri", "Leila", "l.mansouri@iit.tn", "Professeur", "Informatique", 0));
+    private final List<EnseignantResponse> enseignants = new ArrayList<>();
+    private final AtomicLong sequence = new AtomicLong();
+
+    public FakeEnseignantService() {
+        enseignants.add(new EnseignantResponse(sequence.incrementAndGet(), "Trabelsi", "Mohamed",
+                "m.trabelsi@iit.tn", "Maître assistant", "Informatique", 1));
+        enseignants.add(new EnseignantResponse(sequence.incrementAndGet(), "Mansouri", "Leila",
+                "l.mansouri@iit.tn", "Professeur", "Informatique", 0));
+    }
 
     @Override
     public List<EnseignantResponse> findAll() {
-        return enseignants;
+        return List.copyOf(enseignants);
     }
 
     @Override
@@ -31,21 +40,39 @@ public class FakeEnseignantService implements EnseignantService {
 
     @Override
     public EnseignantResponse create(EnseignantRequest r) {
-        throw new UnsupportedOperationException("Pas encore fait");
+        if (enseignants.stream().anyMatch(e -> e.email().equalsIgnoreCase(r.email()))) {
+            throw new BusinessException("Cet email existe déjà");
+        }
+        EnseignantResponse e = new EnseignantResponse(sequence.incrementAndGet(), r.nom(), r.prenom(),
+                r.email(), r.grade(), r.departement(), 0);
+        enseignants.add(e);
+        return e;
     }
 
     @Override
     public EnseignantResponse update(Long id, EnseignantRequest r) {
-        throw new UnsupportedOperationException("Pas encore fait");
+        EnseignantResponse old = findById(id);
+        if (enseignants.stream().anyMatch(e -> !e.id().equals(id) && e.email().equalsIgnoreCase(r.email()))) {
+            throw new BusinessException("Cet email appartient à un autre enseignant");
+        }
+        EnseignantResponse e = new EnseignantResponse(id, r.nom(), r.prenom(), r.email(), r.grade(),
+                r.departement(), old.nombreEtudiants());
+        enseignants.set(enseignants.indexOf(old), e);
+        return e;
     }
 
     @Override
     public void delete(Long id) {
-        throw new UnsupportedOperationException("Pas encore fait");
+        EnseignantResponse e = findById(id);
+        if (e.nombreEtudiants() > 0) {
+            throw new BusinessException("Cet enseignant encadre encore des étudiants");
+        }
+        enseignants.remove(e);
     }
 
     @Override
     public List<EtudiantResponse> findEtudiantsAffectes(Long enseignantId) {
+        findById(enseignantId);
         return List.of();
     }
 }

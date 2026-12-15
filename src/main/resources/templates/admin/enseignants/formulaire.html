@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Enseignant')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<h1 th:text="${id == null} ? 'Nouvel enseignant' : 'Modifier un enseignant'"></h1>
+<form th:action="${id == null} ? @{/admin/enseignants} : @{/admin/enseignants/{i}(i=${id})}"
+      th:object="${enseignant}" method="post">
+  <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" style="color:red"></p>
+
+  <p>Nom * : <input th:field="*{nom}">
+     <span th:errors="*{nom}" style="color:red"></span></p>
+  <p>Prénom * : <input th:field="*{prenom}">
+     <span th:errors="*{prenom}" style="color:red"></span></p>
+  <p>Email * : <input th:field="*{email}">
+     <span th:errors="*{email}" style="color:red"></span></p>
+  <p>Grade : <input th:field="*{grade}"></p>
+  <p>Département : <input th:field="*{departement}"></p>
+
+  <button type="submit">Enregistrer</button>
+  <a th:href="@{/admin/enseignants}">Annuler</a>
+</form>
+</body>
+</html>
