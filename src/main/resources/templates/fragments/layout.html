@@ -15,7 +15,13 @@
   <a th:href="@{/admin/entreprises}">Entreprises</a> |
   <a th:href="@{/admin/stages}">Stages</a> |
   <a th:href="@{/enseignant/1/etudiants}">Espace enseignant</a>
+  | <a th:href="@{/etudiant/1/stage}">Espace étudiant</a>
   <hr>
 </nav>
+<p th:fragment="menuEtudiant(etudiantId)">
+  <a th:href="@{/etudiant/{id}/stage(id=${etudiantId})}">Mon stage</a> |
+  <a th:href="@{/etudiant/{id}/avancements(id=${etudiantId})}">Mes avancements</a> |
+  <a th:href="@{/etudiant/{id}/livrables(id=${etudiantId})}">Mes livrables</a>
+</p>
 </body>
 </html>

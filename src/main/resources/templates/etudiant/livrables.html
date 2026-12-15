@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mes livrables')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<p th:replace="~{fragments/layout :: menuEtudiant(${etudiantId})}"></p>
+<p th:if="${message}" th:text="${message}" style="color:green"></p>
+<p th:if="${erreur}" th:text="${erreur}" style="color:red"></p>
+
+<h1>Mes livrables</h1>
+<p th:text="'Stage : ' + ${stage.sujet}"></p>
+
+<h2>Déposer un livrable</h2>
+<form th:action="@{/etudiant/{id}/livrables(id=${etudiantId})}" th:object="${livrable}" method="post">
+  <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" style="color:red"></p>
+
+  <p>Titre * : <input th:field="*{titre}" size="40">
+     <span th:errors="*{titre}" style="color:red"></span></p>
+  <p>Lien * : <input th:field="*{lien}" size="60" placeholder="https://...">
+     <span th:errors="*{lien}" style="color:red"></span></p>
+  <p>Description : <input th:field="*{description}" size="60"></p>
+  <button type="submit">Déposer</button>
+</form>
+
+<h2>Livrables déposés</h2>
+<table border="1">
+  <tr><th>Date</th><th>Titre</th><th>Description</th><th>Lien</th><th></th></tr>
+  <tr th:each="l : ${livrables}">
+    <td th:text="${#temporals.format(l.dateDepot, 'dd/MM/yyyy HH:mm')}"></td>
+    <td th:text="${l.titre}"></td>
+    <td th:text="${l.description} ?: '-'"></td>
+    <td><a th:href="${l.lien}" target="_blank">Ouvrir</a></td>
+    <td>
+      <form th:action="@{/etudiant/{eid}/livrables/{id}/supprimer(eid=${etudiantId}, id=${l.id})}"
+            method="post">
+        <button type="submit">Supprimer</button>
+      </form>
+    </td>
+  </tr>
+  <tr th:if="${#lists.isEmpty(livrables)}"><td colspan="5">Aucun livrable</td></tr>
+</table>
+</body>
+</html>

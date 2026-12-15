@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mon stage')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<p th:replace="~{fragments/layout :: menuEtudiant(${etudiantId})}"></p>
+<p th:if="${message}" th:text="${message}" style="color:green"></p>
+<p th:if="${erreur}" th:text="${erreur}" style="color:red"></p>
+
+<h1 th:text="'Bonjour ' + ${etudiant.prenom}"></h1>
+
+<p th:if="${stage == null}">Vous n'avez pas encore de stage. Contactez l'administration.</p>
+
+<th:block th:if="${stage != null}">
+  <h2>Mon stage</h2>
+  <p><b>Sujet :</b> <span th:text="${stage.sujet}"></span><br>
+     <b>Entreprise :</b> <span th:text="${stage.entrepriseNom}"></span>
+     (tuteur : <span th:text="${stage.tuteurEntreprise} ?: '-'"></span>)<br>
+     <b>Encadrant :</b> <span th:text="${stage.encadrantNomComplet} ?: 'Pas encore affecté'"></span><br>
+     <b>Période :</b>
+     <span th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy')}"></span> au
+     <span th:text="${#temporals.format(stage.dateFin, 'dd/MM/yyyy')}"></span><br>
+     <b>Statut :</b> <span th:text="${stage.statut}"></span>
+     &nbsp; <b>Avancement :</b> <span th:text="${stage.pourcentageAvancement + ' %'}"></span></p>
+
+  <h2>Mes étapes</h2>
+  <table border="1">
+    <tr><th>Ordre</th><th>Titre</th><th>Échéance</th><th>Statut</th><th>Commentaire de l'encadrant</th><th>Action</th></tr>
+    <tr th:each="e : ${etapes}">
+      <td th:text="${e.ordre}"></td>
+      <td th:text="${e.titre}"></td>
+      <td th:text="${e.dateEcheance} ? ${#temporals.format(e.dateEcheance, 'dd/MM/yyyy')} : '-'"></td>
+      <td th:text="${e.statut}"></td>
+      <td th:text="${#strings.isEmpty(e.commentaireValidation)} ? '-' : ${e.commentaireValidation}"></td>
+      <td>
+        <form th:if="${e.statut.name() == 'A_FAIRE' or e.statut.name() == 'REJETEE'}"
+              th:action="@{/etudiant/{eid}/etapes/{id}/soumettre(eid=${etudiantId}, id=${e.id})}"
+              method="post">
+          <button type="submit">Soumettre</button>
+        </form>
+      </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(etapes)}"><td colspan="6">Aucune étape</td></tr>
+  </table>
+
+  <h2>Observations de mon encadrant</h2>
+  <table border="1">
+    <tr><th>Date</th><th>Type</th><th>Contenu</th></tr>
+    <tr th:each="o : ${observations}">
+      <td th:text="${#temporals.format(o.dateCreation, 'dd/MM/yyyy')}"></td>
+      <td th:text="${o.type}"></td>
+      <td th:text="${o.contenu}"></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(observations)}"><td colspan="3">Aucune observation</td></tr>
+  </table>
+</th:block>
+</body>
+</html>

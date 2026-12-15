@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mes avancements')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<p th:replace="~{fragments/layout :: menuEtudiant(${etudiantId})}"></p>
+<p th:if="${message}" th:text="${message}" style="color:green"></p>
+
+<h1>Mes avancements</h1>
+<p th:text="'Stage : ' + ${stage.sujet}"></p>
+
+<h2>Déclarer un avancement</h2>
+<form th:action="@{/etudiant/{id}/avancements(id=${etudiantId})}" th:object="${avancement}" method="post">
+  <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" style="color:red"></p>
+
+  <p>Description * :<br><textarea th:field="*{description}" rows="3" cols="60"></textarea>
+     <span th:errors="*{description}" style="color:red"></span></p>
+  <p>Pourcentage * : <input type="number" th:field="*{pourcentage}" style="width:70px"> %
+     <span th:errors="*{pourcentage}" style="color:red"></span></p>
+  <p>Étape concernée :
+    <select th:field="*{etapeId}">
+      <option value="">-- Aucune --</option>
+      <option th:each="e : ${etapes}" th:value="${e.id}" th:text="${e.ordre + '. ' + e.titre}"></option>
+    </select></p>
+  <button type="submit">Déclarer</button>
+</form>
+
+<h2>Historique</h2>
+<table border="1">
+  <tr><th>Date</th><th>Description</th><th>%</th><th>Étape</th></tr>
+  <tr th:each="a : ${avancements}">
+    <td th:text="${#temporals.format(a.dateDeclaration, 'dd/MM/yyyy')}"></td>
+    <td th:text="${a.description}"></td>
+    <td th:text="${a.pourcentage}"></td>
+    <td th:text="${a.etapeTitre} ?: '-'"></td>
+  </tr>
+  <tr th:if="${#lists.isEmpty(avancements)}"><td colspan="4">Aucun avancement</td></tr>
+</table>
+</body>
+</html>
