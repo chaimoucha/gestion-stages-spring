@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Entreprise')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<h1 th:text="${id == null} ? 'Nouvelle entreprise' : 'Modifier une entreprise'"></h1>
+<form th:action="${id == null} ? @{/admin/entreprises} : @{/admin/entreprises/{i}(i=${id})}"
+      th:object="${entreprise}" method="post">
+  <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" style="color:red"></p>
+
+  <p>Nom * : <input th:field="*{nom}">
+     <span th:errors="*{nom}" style="color:red"></span></p>
+  <p>Secteur : <input th:field="*{secteur}"></p>
+  <p>Adresse : <input th:field="*{adresse}"></p>
+  <p>Ville : <input th:field="*{ville}"></p>
+  <p>Email : <input th:field="*{email}">
+     <span th:errors="*{email}" style="color:red"></span></p>
+  <p>Téléphone : <input th:field="*{telephone}">
+     <span th:errors="*{telephone}" style="color:red"></span></p>
+
+  <button type="submit">Enregistrer</button>
+  <a th:href="@{/admin/entreprises}">Annuler</a>
+</form>
+</body>
+</html>

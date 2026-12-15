@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Entreprises')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<h1>Entreprises</h1>
+<p th:if="${message}" th:text="${message}" style="color:green"></p>
+<p th:if="${erreur}" th:text="${erreur}" style="color:red"></p>
+
+<form th:action="@{/admin/entreprises}" method="get">
+  <input name="nom" th:value="${nom}" placeholder="Rechercher par nom">
+  <button type="submit">Rechercher</button>
+  <a th:href="@{/admin/entreprises}">Tout afficher</a>
+</form>
+<br>
+<a th:href="@{/admin/entreprises/nouveau}">+ Nouvelle entreprise</a>
+<table border="1">
+  <tr><th>Nom</th><th>Secteur</th><th>Ville</th><th>Email</th><th>Téléphone</th><th>Stages</th><th>Actions</th></tr>
+  <tr th:each="e : ${entreprises}">
+    <td th:text="${e.nom}"></td>
+    <td th:text="${e.secteur}"></td>
+    <td th:text="${e.ville}"></td>
+    <td th:text="${e.email}"></td>
+    <td th:text="${e.telephone}"></td>
+    <td th:text="${e.nombreStages}"></td>
+    <td>
+      <a th:href="@{/admin/entreprises/{id}/modifier(id=${e.id})}">Modifier</a>
+      <form th:action="@{/admin/entreprises/{id}/supprimer(id=${e.id})}" method="post"
+            style="display:inline">
+        <button type="submit">Supprimer</button>
+      </form>
+    </td>
+  </tr>
+  <tr th:if="${#lists.isEmpty(entreprises)}">
+    <td colspan="7">Aucune entreprise trouvée</td>
+  </tr>
+</table>
+</body>
+</html>
