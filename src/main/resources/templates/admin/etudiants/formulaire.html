@@ -2,8 +2,9 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><title>Étudiant</title></head>
 <body>
-<h1>Nouvel étudiant</h1>
-<form th:action="@{/admin/etudiants}" th:object="${etudiant}" method="post">
+<h1 th:text="${id == null} ? 'Nouvel étudiant' : 'Modifier un étudiant'"></h1>
+<form th:action="${id == null} ? @{/admin/etudiants} : @{/admin/etudiants/{i}(i=${id})}"
+      th:object="${etudiant}" method="post">
   <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" style="color:red"></p>
 
   <p>Matricule : <input th:field="*{matricule}">

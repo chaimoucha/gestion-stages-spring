@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Affectation</title></head>
+<body>
+<h1>Affecter un encadrant</h1>
+<p>Étudiant :
+  <b th:text="${etudiantInfo.prenom + ' ' + etudiantInfo.nom}"></b>
+  (<span th:text="${etudiantInfo.matricule}"></span>)</p>
+
+<form th:action="@{/admin/etudiants/{id}/affecter(id=${etudiantInfo.id})}"
+      th:object="${affectation}" method="post">
+  <select th:field="*{enseignantId}">
+    <option value="">-- Choisir un enseignant --</option>
+    <option th:each="ens : ${enseignants}" th:value="${ens.id}"
+            th:text="${ens.prenom + ' ' + ens.nom + ' (' + ens.grade + ')'}"></option>
+  </select>
+  <span th:errors="*{enseignantId}" style="color:red"></span>
+  <br><br>
+  <button type="submit">Affecter</button>
+  <a th:href="@{/admin/etudiants}">Annuler</a>
+</form>
+</body>
+</html>

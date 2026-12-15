@@ -6,10 +6,12 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.stereotype.Service;
 
+import tn.iit.gestionstages.dto.EnseignantResponse;
 import tn.iit.gestionstages.dto.EtudiantRequest;
 import tn.iit.gestionstages.dto.EtudiantResponse;
 import tn.iit.gestionstages.exception.BusinessException;
 import tn.iit.gestionstages.exception.ResourceNotFoundException;
+import tn.iit.gestionstages.service.EnseignantService;
 import tn.iit.gestionstages.service.EtudiantService;
 
 /** TEMPORAIRE : à supprimer quand l'implémentation de Chaima sera dans main. */
@@ -18,8 +20,10 @@ public class FakeEtudiantService implements EtudiantService {
 
     private final List<EtudiantResponse> etudiants = new ArrayList<>();
     private final AtomicLong sequence = new AtomicLong();
+    private final EnseignantService enseignantService;
 
-    public FakeEtudiantService() {
+    public FakeEtudiantService(EnseignantService enseignantService) {
+        this.enseignantService = enseignantService;
         etudiants.add(new EtudiantResponse(sequence.incrementAndGet(), "E001", "Ben Ali", "Sami",
                 "sami@iit.tn", "Génie logiciel", "3e année", 1L, "Mohamed Trabelsi", null));
         etudiants.add(new EtudiantResponse(sequence.incrementAndGet(), "E002", "Gharbi", "Ines",
@@ -69,9 +73,10 @@ public class FakeEtudiantService implements EtudiantService {
     @Override
     public EtudiantResponse affecterEncadrant(Long etudiantId, Long enseignantId) {
         EtudiantResponse old = findById(etudiantId);
+        EnseignantResponse ens = enseignantService.findById(enseignantId);
         EtudiantResponse e = new EtudiantResponse(old.id(), old.matricule(), old.nom(), old.prenom(),
-                old.email(), old.filiere(), old.niveau(), enseignantId, "Enseignant " + enseignantId,
-                old.stageId());
+                old.email(), old.filiere(), old.niveau(), enseignantId,
+                ens.prenom() + " " + ens.nom(), old.stageId());
         etudiants.set(etudiants.indexOf(old), e);
         return e;
     }

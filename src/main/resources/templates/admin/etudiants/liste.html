@@ -14,10 +14,13 @@
     <td th:text="${e.filiere}"></td>
     <td th:text="${e.encadrantNomComplet} ?: 'Aucun'"></td>
     <td>
-      <form th:action="@{/admin/etudiants/{id}/supprimer(id=${e.id})}" method="post">
-        <button type="submit">Supprimer</button>
-      </form>
-    </td>
+	  <a th:href="@{/admin/etudiants/{id}/modifier(id=${e.id})}">Modifier</a>
+	  <a th:href="@{/admin/etudiants/{id}/affecter(id=${e.id})}">Affecter</a>
+	  <form th:action="@{/admin/etudiants/{id}/supprimer(id=${e.id})}" method="post"
+	        style="display:inline">
+	    <button type="submit">Supprimer</button>
+	  </form>
+	</td>
   </tr>
 </table>
 </body>
