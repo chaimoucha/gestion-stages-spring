@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stage')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<h1 th:text="${id == null} ? 'Nouveau stage' : 'Modifier un stage'"></h1>
+<form th:action="${id == null} ? @{/admin/stages} : @{/admin/stages/{i}(i=${id})}"
+      th:object="${stage}" method="post">
+  <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" style="color:red"></p>
+
+  <p>Sujet * : <input th:field="*{sujet}" size="50">
+     <span th:errors="*{sujet}" style="color:red"></span></p>
+  <p>Description :<br><textarea th:field="*{description}" rows="3" cols="60"></textarea></p>
+  <p>Date de début * : <input type="date" th:field="*{dateDebut}">
+     <span th:errors="*{dateDebut}" style="color:red"></span></p>
+  <p>Date de fin * : <input type="date" th:field="*{dateFin}">
+     <span th:errors="*{dateFin}" style="color:red"></span></p>
+  <p>Tuteur en entreprise : <input th:field="*{tuteurEntreprise}"></p>
+
+  <p>Étudiant * :
+    <select th:field="*{etudiantId}">
+      <option value="">-- Choisir --</option>
+      <option th:each="e : ${etudiants}" th:value="${e.id}"
+              th:text="${e.prenom + ' ' + e.nom + ' (' + e.matricule + ')'}"></option>
+    </select>
+    <span th:errors="*{etudiantId}" style="color:red"></span></p>
+
+  <p>Entreprise * :
+    <select th:field="*{entrepriseId}">
+      <option value="">-- Choisir --</option>
+      <option th:each="en : ${entreprises}" th:value="${en.id}" th:text="${en.nom}"></option>
+    </select>
+    <span th:errors="*{entrepriseId}" style="color:red"></span></p>
+
+  <button type="submit">Enregistrer</button>
+  <a th:href="@{/admin/stages}">Annuler</a>
+</form>
+</body>
+</html>
