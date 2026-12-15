@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Introuvable')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<h1>Page introuvable</h1>
+<p th:text="${message}"></p>
+<a th:href="@{/}">Retour à l'accueil</a>
+</body>
+</html>
