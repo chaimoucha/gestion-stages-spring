@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Étudiant</title></head>
+<body>
+<h1>Nouvel étudiant</h1>
+<form th:action="@{/admin/etudiants}" th:object="${etudiant}" method="post">
+  <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" style="color:red"></p>
+
+  <p>Matricule : <input th:field="*{matricule}">
+     <span th:errors="*{matricule}" style="color:red"></span></p>
+  <p>Nom : <input th:field="*{nom}">
+     <span th:errors="*{nom}" style="color:red"></span></p>
+  <p>Prénom : <input th:field="*{prenom}">
+     <span th:errors="*{prenom}" style="color:red"></span></p>
+  <p>Email : <input th:field="*{email}">
+     <span th:errors="*{email}" style="color:red"></span></p>
+  <p>Filière : <input th:field="*{filiere}"></p>
+  <p>Niveau : <input th:field="*{niveau}"></p>
+
+  <button type="submit">Enregistrer</button>
+  <a th:href="@{/admin/etudiants}">Annuler</a>
+</form>
+</body>
+</html>

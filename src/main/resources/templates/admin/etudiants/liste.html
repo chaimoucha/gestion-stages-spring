@@ -3,13 +3,21 @@
 <head><meta charset="UTF-8"><title>Étudiants</title></head>
 <body>
 <h1>Étudiants</h1>
+<p th:if="${message}" th:text="${message}" style="color:green"></p>
+<p th:if="${erreur}" th:text="${erreur}" style="color:red"></p>
+<a th:href="@{/admin/etudiants/nouveau}">+ Nouvel étudiant</a>
 <table border="1">
-  <tr><th>Matricule</th><th>Nom</th><th>Filière</th><th>Encadrant</th></tr>
+  <tr><th>Matricule</th><th>Nom</th><th>Filière</th><th>Encadrant</th><th>Actions</th></tr>
   <tr th:each="e : ${etudiants}">
     <td th:text="${e.matricule}"></td>
     <td th:text="${e.prenom + ' ' + e.nom}"></td>
     <td th:text="${e.filiere}"></td>
     <td th:text="${e.encadrantNomComplet} ?: 'Aucun'"></td>
+    <td>
+      <form th:action="@{/admin/etudiants/{id}/supprimer(id=${e.id})}" method="post">
+        <button type="submit">Supprimer</button>
+      </form>
+    </td>
   </tr>
 </table>
 </body>
