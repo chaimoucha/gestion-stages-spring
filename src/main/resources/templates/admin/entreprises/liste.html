@@ -3,36 +3,47 @@
 <head th:replace="~{fragments/layout :: head('Entreprises')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: menu}"></nav>
-<h1>Entreprises</h1>
-<p th:if="${message}" th:text="${message}" style="color:green"></p>
-<p th:if="${erreur}" th:text="${erreur}" style="color:red"></p>
 
-<form th:action="@{/admin/entreprises}" method="get">
-  <input name="nom" th:value="${nom}" placeholder="Rechercher par nom">
-  <button type="submit">Rechercher</button>
-  <a th:href="@{/admin/entreprises}">Tout afficher</a>
+<div class="entete">
+  <h1><i class="bi bi-building"></i> Entreprises</h1>
+  <a th:href="@{/admin/entreprises/nouveau}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> Nouvelle entreprise</a>
+</div>
+
+<th:block th:replace="~{fragments/layout :: alertes}"></th:block>
+
+<form th:action="@{/admin/entreprises}" method="get" class="d-flex gap-2 mb-3" style="max-width: 520px;">
+  <div class="input-group">
+    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+    <input class="form-control" name="nom" th:value="${nom}" placeholder="Rechercher par nom">
+  </div>
+  <button type="submit" class="btn btn-primary">Rechercher</button>
+  <a th:href="@{/admin/entreprises}" class="btn btn-outline-secondary text-nowrap">Tout afficher</a>
 </form>
-<br>
-<a th:href="@{/admin/entreprises/nouveau}">+ Nouvelle entreprise</a>
-<table border="1">
-  <tr><th>Nom</th><th>Secteur</th><th>Ville</th><th>Email</th><th>Téléphone</th><th>Stages</th><th>Actions</th></tr>
+
+<table>
+  <tr><th>Nom</th><th>Secteur</th><th>Ville</th><th>E-mail</th><th>Téléphone</th><th>Stages</th><th>Actions</th></tr>
   <tr th:each="e : ${entreprises}">
-    <td th:text="${e.nom}"></td>
-    <td th:text="${e.secteur}"></td>
-    <td th:text="${e.ville}"></td>
-    <td th:text="${e.email}"></td>
-    <td th:text="${e.telephone}"></td>
-    <td th:text="${e.nombreStages}"></td>
+    <td class="fw-medium" th:text="${e.nom}"></td>
+    <td th:text="${e.secteur} ?: '-'"></td>
+    <td th:text="${e.ville} ?: '-'"></td>
+    <td th:text="${e.email} ?: '-'"></td>
+    <td th:text="${e.telephone} ?: '-'"></td>
+    <td><span class="badge-statut s-EN_COURS" th:text="${e.nombreStages}"></span></td>
     <td>
-      <a th:href="@{/admin/entreprises/{id}/modifier(id=${e.id})}">Modifier</a>
-      <form th:action="@{/admin/entreprises/{id}/supprimer(id=${e.id})}" method="post"
-            style="display:inline">
-        <button type="submit">Supprimer</button>
-      </form>
+      <div class="actions">
+        <a th:href="@{/admin/entreprises/{id}/modifier(id=${e.id})}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-pencil"></i> Modifier</a>
+        <form th:action="@{/admin/entreprises/{id}/supprimer(id=${e.id})}" method="post"
+              th:attr="data-confirm='Supprimer l\'entreprise ' + ${e.nom} + ' ?'">
+          <button type="submit" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-trash"></i> Supprimer</button>
+        </form>
+      </div>
     </td>
   </tr>
   <tr th:if="${#lists.isEmpty(entreprises)}">
-    <td colspan="7">Aucune entreprise trouvée</td>
+    <td colspan="7" class="vide"><i class="bi bi-inbox"></i> Aucune entreprise trouvée</td>
   </tr>
 </table>
 </body>

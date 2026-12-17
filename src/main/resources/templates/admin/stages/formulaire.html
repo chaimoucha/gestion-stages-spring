@@ -3,37 +3,94 @@
 <head th:replace="~{fragments/layout :: head('Stage')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: menu}"></nav>
-<h1 th:text="${id == null} ? 'Nouveau stage' : 'Modifier un stage'"></h1>
-<form th:action="${id == null} ? @{/admin/stages} : @{/admin/stages/{i}(i=${id})}"
-      th:object="${stage}" method="post">
-  <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" style="color:red"></p>
 
-  <p>Sujet * : <input th:field="*{sujet}" size="50">
-     <span th:errors="*{sujet}" style="color:red"></span></p>
-  <p>Description :<br><textarea th:field="*{description}" rows="3" cols="60"></textarea></p>
-  <p>Date de début * : <input type="date" th:field="*{dateDebut}">
-     <span th:errors="*{dateDebut}" style="color:red"></span></p>
-  <p>Date de fin * : <input type="date" th:field="*{dateFin}">
-     <span th:errors="*{dateFin}" style="color:red"></span></p>
-  <p>Tuteur en entreprise : <input th:field="*{tuteurEntreprise}"></p>
+<div class="ariane">
+  <a th:href="@{/admin/stages}">Stages</a><i class="bi bi-chevron-right"></i>
+  <span th:text="${id == null} ? 'Nouveau stage' : 'Modifier'"></span>
+</div>
+<div class="entete">
+  <div>
+    <h1><i class="bi bi-briefcase"></i>
+      <span th:text="${id == null} ? 'Nouveau stage' : 'Modifier un stage'"></span></h1>
+    <p class="sous-titre">Les champs marqués d'un <span class="requis">*</span> sont obligatoires.</p>
+  </div>
+</div>
 
-  <p>Étudiant * :
-    <select th:field="*{etudiantId}">
-      <option value="">-- Choisir --</option>
-      <option th:each="e : ${etudiants}" th:value="${e.id}"
-              th:text="${e.prenom + ' ' + e.nom + ' (' + e.matricule + ')'}"></option>
-    </select>
-    <span th:errors="*{etudiantId}" style="color:red"></span></p>
+<div class="carte formulaire">
+  <form th:action="${id == null} ? @{/admin/stages} : @{/admin/stages/{i}(i=${id})}"
+        th:object="${stage}" method="post" novalidate>
 
-  <p>Entreprise * :
-    <select th:field="*{entrepriseId}">
-      <option value="">-- Choisir --</option>
-      <option th:each="en : ${entreprises}" th:value="${en.id}" th:text="${en.nom}"></option>
-    </select>
-    <span th:errors="*{entrepriseId}" style="color:red"></span></p>
+    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+      <i class="bi bi-exclamation-triangle"></i>
+      <span th:each="err : ${#fields.globalErrors()}" th:text="${err}"></span>
+    </div>
 
-  <button type="submit">Enregistrer</button>
-  <a th:href="@{/admin/stages}">Annuler</a>
-</form>
+    <h2 class="carte-titre mt-0"><i class="bi bi-people"></i> Participants</h2>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="etudiantId">Étudiant <span class="requis">*</span></label>
+        <select class="form-select" th:field="*{etudiantId}"
+                th:classappend="${#fields.hasErrors('etudiantId')} ? 'is-invalid'">
+          <option value="">Choisir un étudiant</option>
+          <option th:each="e : ${etudiants}" th:value="${e.id}"
+                  th:text="${e.prenom + ' ' + e.nom + ' (' + e.matricule + ')'}"></option>
+        </select>
+        <div class="invalid-feedback" th:errors="*{etudiantId}"></div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="entrepriseId">Entreprise <span class="requis">*</span></label>
+        <select class="form-select" th:field="*{entrepriseId}"
+                th:classappend="${#fields.hasErrors('entrepriseId')} ? 'is-invalid'">
+          <option value="">Choisir une entreprise</option>
+          <option th:each="en : ${entreprises}" th:value="${en.id}" th:text="${en.nom}"></option>
+        </select>
+        <div class="invalid-feedback" th:errors="*{entrepriseId}"></div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="tuteurEntreprise">Tuteur en entreprise</label>
+        <input class="form-control" th:field="*{tuteurEntreprise}"
+               th:classappend="${#fields.hasErrors('tuteurEntreprise')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{tuteurEntreprise}"></div>
+      </div>
+    </div>
+
+    <h2 class="carte-titre mt-4"><i class="bi bi-file-text"></i> Sujet</h2>
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label" for="sujet">Sujet <span class="requis">*</span></label>
+        <input class="form-control" th:field="*{sujet}"
+               th:classappend="${#fields.hasErrors('sujet')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{sujet}"></div>
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="description">Description</label>
+        <textarea class="form-control" th:field="*{description}" rows="3"
+                  th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+        <div class="invalid-feedback" th:errors="*{description}"></div>
+      </div>
+    </div>
+
+    <h2 class="carte-titre mt-4"><i class="bi bi-calendar-range"></i> Période</h2>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="dateDebut">Date de début <span class="requis">*</span></label>
+        <input class="form-control" type="date" th:field="*{dateDebut}"
+               th:classappend="${#fields.hasErrors('dateDebut')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{dateDebut}"></div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="dateFin">Date de fin <span class="requis">*</span></label>
+        <input class="form-control" type="date" th:field="*{dateFin}"
+               th:classappend="${#fields.hasErrors('dateFin')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{dateFin}"></div>
+      </div>
+    </div>
+
+    <div class="pied-formulaire">
+      <a th:href="@{/admin/stages}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Enregistrer</button>
+    </div>
+  </form>
+</div>
 </body>
 </html>

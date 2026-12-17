@@ -3,38 +3,74 @@
 <head th:replace="~{fragments/layout :: head('Mes avancements')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: menu}"></nav>
-<p th:replace="~{fragments/layout :: menuEtudiant(${etudiantId})}"></p>
-<p th:if="${message}" th:text="${message}" style="color:green"></p>
 
-<h1>Mes avancements</h1>
-<p th:text="'Stage : ' + ${stage.sujet}"></p>
+<div class="entete">
+  <div>
+    <h1><i class="bi bi-graph-up"></i> Mes avancements</h1>
+    <p class="sous-titre" th:text="${stage.sujet}"></p>
+  </div>
+</div>
 
-<h2>Déclarer un avancement</h2>
-<form th:action="@{/etudiant/{id}/avancements(id=${etudiantId})}" th:object="${avancement}" method="post">
-  <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" style="color:red"></p>
+<ul th:replace="~{fragments/layout :: menuEtudiant(${etudiantId})}"></ul>
+<th:block th:replace="~{fragments/layout :: alertes}"></th:block>
 
-  <p>Description * :<br><textarea th:field="*{description}" rows="3" cols="60"></textarea>
-     <span th:errors="*{description}" style="color:red"></span></p>
-  <p>Pourcentage * : <input type="number" th:field="*{pourcentage}" style="width:70px"> %
-     <span th:errors="*{pourcentage}" style="color:red"></span></p>
-  <p>Étape concernée :
-    <select th:field="*{etapeId}">
-      <option value="">-- Aucune --</option>
-      <option th:each="e : ${etapes}" th:value="${e.id}" th:text="${e.ordre + '. ' + e.titre}"></option>
-    </select></p>
-  <button type="submit">Déclarer</button>
-</form>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="carte formulaire">
+      <h2 class="carte-titre"><i class="bi bi-plus-circle"></i> Déclarer un avancement</h2>
+      <form th:action="@{/etudiant/{id}/avancements(id=${etudiantId})}" th:object="${avancement}" method="post" novalidate>
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+          <i class="bi bi-exclamation-triangle"></i>
+          <span th:each="err : ${#fields.globalErrors()}" th:text="${err}"></span>
+        </div>
 
-<h2>Historique</h2>
-<table border="1">
-  <tr><th>Date</th><th>Description</th><th>%</th><th>Étape</th></tr>
-  <tr th:each="a : ${avancements}">
-    <td th:text="${#temporals.format(a.dateDeclaration, 'dd/MM/yyyy')}"></td>
-    <td th:text="${a.description}"></td>
-    <td th:text="${a.pourcentage}"></td>
-    <td th:text="${a.etapeTitre} ?: '-'"></td>
-  </tr>
-  <tr th:if="${#lists.isEmpty(avancements)}"><td colspan="4">Aucun avancement</td></tr>
-</table>
+        <label class="form-label" for="description">Description <span class="requis">*</span></label>
+        <textarea class="form-control" th:field="*{description}" rows="4"
+                  placeholder="Ce que vous avez réalisé depuis la dernière déclaration"
+                  th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+        <div class="invalid-feedback" th:errors="*{description}"></div>
+
+        <div class="row g-3 mt-0">
+          <div class="col-sm-5">
+            <label class="form-label" for="pourcentage">Pourcentage <span class="requis">*</span></label>
+            <div class="input-group has-validation">
+              <input class="form-control" type="number" min="0" max="100" th:field="*{pourcentage}"
+                     th:classappend="${#fields.hasErrors('pourcentage')} ? 'is-invalid'">
+              <span class="input-group-text">%</span>
+              <div class="invalid-feedback" th:errors="*{pourcentage}"></div>
+            </div>
+          </div>
+          <div class="col-sm-7">
+            <label class="form-label" for="etapeId">Étape concernée</label>
+            <select class="form-select" th:field="*{etapeId}">
+              <option value="">Aucune</option>
+              <option th:each="e : ${etapes}" th:value="${e.id}" th:text="${e.ordre + '. ' + e.titre}"></option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pied-formulaire">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> Déclarer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="carte">
+      <h2 class="carte-titre"><i class="bi bi-clock-history"></i> Historique</h2>
+      <table>
+        <tr><th>Date</th><th>Description</th><th>%</th><th>Étape</th></tr>
+        <tr th:each="a : ${avancements}">
+          <td class="text-nowrap" th:text="${#temporals.format(a.dateDeclaration, 'dd/MM/yyyy')}"></td>
+          <td th:text="${a.description}"></td>
+          <td><span class="badge-statut s-EN_COURS" th:text="${a.pourcentage + ' %'}"></span></td>
+          <td th:text="${a.etapeTitre} ?: '-'"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(avancements)}"><td colspan="4" class="vide"><i class="bi bi-inbox"></i> Aucun avancement</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
 </body>
 </html>

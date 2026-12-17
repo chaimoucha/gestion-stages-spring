@@ -3,46 +3,77 @@
 <head th:replace="~{fragments/layout :: head('Mes étudiants')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: menu}"></nav>
-<h1 th:text="'Espace de ' + ${enseignant.prenom} + ' ' + ${enseignant.nom}"></h1>
-<p th:if="${message}" th:text="${message}" style="color:green"></p>
-<p th:if="${erreur}" th:text="${erreur}" style="color:red"></p>
 
-<h2>Mes étudiants</h2>
-<table border="1">
-  <tr><th>Matricule</th><th>Nom</th><th>Email</th><th>Filière</th></tr>
-  <tr th:each="e : ${etudiants}">
-    <td th:text="${e.matricule}"></td>
-    <td th:text="${e.prenom + ' ' + e.nom}"></td>
-    <td th:text="${e.email}"></td>
-    <td th:text="${e.filiere}"></td>
-  </tr>
-  <tr th:if="${#lists.isEmpty(etudiants)}"><td colspan="4">Aucun étudiant affecté</td></tr>
-</table>
+<div class="entete">
+  <div>
+    <h1><i class="bi bi-easel"></i>
+      <span th:text="'Espace de ' + ${enseignant.prenom} + ' ' + ${enseignant.nom}"></span></h1>
+    <p class="sous-titre" th:text="${enseignant.grade} ?: 'Enseignant encadrant'"></p>
+  </div>
+</div>
 
-<h2>Stages suivis</h2>
-<table border="1">
+<th:block th:replace="~{fragments/layout :: alertes}"></th:block>
+
+<div class="row g-3 mb-2">
+  <div class="col-sm-4">
+    <div class="kpi"><div class="icone"><i class="bi bi-people"></i></div>
+      <div><div class="valeur" th:text="${#lists.size(etudiants)}"></div><div class="libelle">Étudiants encadrés</div></div></div>
+  </div>
+  <div class="col-sm-4">
+    <div class="kpi"><div class="icone"><i class="bi bi-briefcase"></i></div>
+      <div><div class="valeur" th:text="${#lists.size(stages)}"></div><div class="libelle">Stages suivis</div></div></div>
+  </div>
+  <div class="col-sm-4">
+    <div class="kpi"><div class="icone"><i class="bi bi-calendar-event"></i></div>
+      <div><div class="valeur" th:text="${#lists.size(reunions)}"></div><div class="libelle">Réunions à venir</div></div></div>
+  </div>
+</div>
+
+<h2><i class="bi bi-briefcase text-secondary"></i> Stages suivis</h2>
+<table>
   <tr><th>Étudiant</th><th>Sujet</th><th>Entreprise</th><th>Statut</th><th>Avancement</th><th></th></tr>
   <tr th:each="s : ${stages}">
-    <td th:text="${s.etudiantNomComplet}"></td>
+    <td class="fw-medium" th:text="${s.etudiantNomComplet}"></td>
     <td th:text="${s.sujet}"></td>
     <td th:text="${s.entrepriseNom}"></td>
-    <td th:text="${s.statut}"></td>
-    <td th:text="${s.pourcentageAvancement + ' %'}"></td>
-    <td><a th:href="@{/enseignant/{eid}/stages/{sid}(eid=${enseignant.id}, sid=${s.id})}">Suivre</a></td>
+    <td><span th:replace="~{fragments/layout :: badge(${s.statut})}"></span></td>
+    <td style="min-width: 110px;">
+      <div class="small text-secondary" th:text="${s.pourcentageAvancement + ' %'}"></div>
+      <div class="progress"><div class="progress-bar" th:style="'width:' + ${s.pourcentageAvancement} + '%'"></div></div>
+    </td>
+    <td>
+      <a th:href="@{/enseignant/{eid}/stages/{sid}(eid=${enseignant.id}, sid=${s.id})}" class="btn btn-sm btn-primary">
+        <i class="bi bi-clipboard-check"></i> Suivre</a>
+    </td>
   </tr>
-  <tr th:if="${#lists.isEmpty(stages)}"><td colspan="6">Aucun stage</td></tr>
+  <tr th:if="${#lists.isEmpty(stages)}"><td colspan="6" class="vide"><i class="bi bi-inbox"></i> Aucun stage</td></tr>
 </table>
 
-<h2>Prochaines réunions</h2>
-<table border="1">
-  <tr><th>Date</th><th>Étudiant</th><th>Lieu</th><th>Ordre du jour</th></tr>
-  <tr th:each="r : ${reunions}">
-    <td th:text="${#temporals.format(r.dateHeure, 'dd/MM/yyyy HH:mm')}"></td>
-    <td th:text="${r.etudiantNomComplet}"></td>
-    <td th:text="${r.lieu}"></td>
-    <td th:text="${r.ordreDuJour}"></td>
-  </tr>
-  <tr th:if="${#lists.isEmpty(reunions)}"><td colspan="4">Aucune réunion prévue</td></tr>
-</table>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <h2><i class="bi bi-people text-secondary"></i> Mes étudiants</h2>
+    <table>
+      <tr><th>Matricule</th><th>Nom</th><th>E-mail</th></tr>
+      <tr th:each="e : ${etudiants}">
+        <td th:text="${e.matricule}"></td>
+        <td class="fw-medium" th:text="${e.prenom + ' ' + e.nom}"></td>
+        <td th:text="${e.email}"></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(etudiants)}"><td colspan="3" class="vide"><i class="bi bi-inbox"></i> Aucun étudiant affecté</td></tr>
+    </table>
+  </div>
+  <div class="col-lg-6">
+    <h2><i class="bi bi-calendar-event text-secondary"></i> Prochaines réunions</h2>
+    <table>
+      <tr><th>Date</th><th>Étudiant</th><th>Lieu</th></tr>
+      <tr th:each="r : ${reunions}">
+        <td class="text-nowrap" th:text="${#temporals.format(r.dateHeure, 'dd/MM/yyyy HH:mm')}"></td>
+        <td class="fw-medium" th:text="${r.etudiantNomComplet}"></td>
+        <td th:text="${r.lieu} ?: '-'"></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(reunions)}"><td colspan="3" class="vide"><i class="bi bi-calendar-x"></i> Aucune réunion prévue</td></tr>
+    </table>
+  </div>
+</div>
 </body>
 </html>

@@ -3,41 +3,78 @@
 <head th:replace="~{fragments/layout :: head('Mes livrables')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: menu}"></nav>
-<p th:replace="~{fragments/layout :: menuEtudiant(${etudiantId})}"></p>
-<p th:if="${message}" th:text="${message}" style="color:green"></p>
-<p th:if="${erreur}" th:text="${erreur}" style="color:red"></p>
 
-<h1>Mes livrables</h1>
-<p th:text="'Stage : ' + ${stage.sujet}"></p>
+<div class="entete">
+  <div>
+    <h1><i class="bi bi-folder2-open"></i> Mes livrables</h1>
+    <p class="sous-titre" th:text="${stage.sujet}"></p>
+  </div>
+</div>
 
-<h2>Déposer un livrable</h2>
-<form th:action="@{/etudiant/{id}/livrables(id=${etudiantId})}" th:object="${livrable}" method="post">
-  <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" style="color:red"></p>
+<ul th:replace="~{fragments/layout :: menuEtudiant(${etudiantId})}"></ul>
+<th:block th:replace="~{fragments/layout :: alertes}"></th:block>
 
-  <p>Titre * : <input th:field="*{titre}" size="40">
-     <span th:errors="*{titre}" style="color:red"></span></p>
-  <p>Lien * : <input th:field="*{lien}" size="60" placeholder="https://...">
-     <span th:errors="*{lien}" style="color:red"></span></p>
-  <p>Description : <input th:field="*{description}" size="60"></p>
-  <button type="submit">Déposer</button>
-</form>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="carte formulaire">
+      <h2 class="carte-titre"><i class="bi bi-cloud-upload"></i> Déposer un livrable</h2>
+      <form th:action="@{/etudiant/{id}/livrables(id=${etudiantId})}" th:object="${livrable}" method="post" novalidate>
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+          <i class="bi bi-exclamation-triangle"></i>
+          <span th:each="err : ${#fields.globalErrors()}" th:text="${err}"></span>
+        </div>
 
-<h2>Livrables déposés</h2>
-<table border="1">
-  <tr><th>Date</th><th>Titre</th><th>Description</th><th>Lien</th><th></th></tr>
-  <tr th:each="l : ${livrables}">
-    <td th:text="${#temporals.format(l.dateDepot, 'dd/MM/yyyy HH:mm')}"></td>
-    <td th:text="${l.titre}"></td>
-    <td th:text="${l.description} ?: '-'"></td>
-    <td><a th:href="${l.lien}" target="_blank">Ouvrir</a></td>
-    <td>
-      <form th:action="@{/etudiant/{eid}/livrables/{id}/supprimer(eid=${etudiantId}, id=${l.id})}"
-            method="post">
-        <button type="submit">Supprimer</button>
+        <label class="form-label" for="titre">Titre <span class="requis">*</span></label>
+        <input class="form-control" th:field="*{titre}" placeholder="Rapport intermédiaire"
+               th:classappend="${#fields.hasErrors('titre')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{titre}"></div>
+
+        <label class="form-label mt-3" for="lien">Lien <span class="requis">*</span></label>
+        <div class="input-group has-validation">
+          <span class="input-group-text bg-white"><i class="bi bi-link-45deg"></i></span>
+          <input class="form-control" type="url" th:field="*{lien}" placeholder="https://…"
+                 th:classappend="${#fields.hasErrors('lien')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:errors="*{lien}"></div>
+        </div>
+        <div class="form-text">Google Drive, GitHub, OneDrive…</div>
+
+        <label class="form-label mt-3" for="description">Description</label>
+        <input class="form-control" th:field="*{description}"
+               th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{description}"></div>
+
+        <div class="pied-formulaire">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-cloud-upload"></i> Déposer</button>
+        </div>
       </form>
-    </td>
-  </tr>
-  <tr th:if="${#lists.isEmpty(livrables)}"><td colspan="5">Aucun livrable</td></tr>
-</table>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="carte">
+      <h2 class="carte-titre"><i class="bi bi-folder2"></i> Livrables déposés</h2>
+      <table>
+        <tr><th>Date</th><th>Titre</th><th>Actions</th></tr>
+        <tr th:each="l : ${livrables}">
+          <td class="text-nowrap" th:text="${#temporals.format(l.dateDepot, 'dd/MM/yyyy HH:mm')}"></td>
+          <td><div class="fw-medium" th:text="${l.titre}"></div>
+              <div class="small text-secondary" th:text="${l.description}"></div></td>
+          <td>
+            <div class="actions">
+              <a th:href="${l.lien}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-box-arrow-up-right"></i> Ouvrir</a>
+              <form th:action="@{/etudiant/{eid}/livrables/{id}/supprimer(eid=${etudiantId}, id=${l.id})}"
+                    method="post" th:attr="data-confirm='Supprimer le livrable « ' + ${l.titre} + ' » ?'">
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                  <i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(livrables)}"><td colspan="3" class="vide"><i class="bi bi-inbox"></i> Aucun livrable</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
 </body>
 </html>

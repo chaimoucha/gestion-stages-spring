@@ -3,25 +3,37 @@
 <head th:replace="~{fragments/layout :: head('Enseignants')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: menu}"></nav>
-<h1>Enseignants</h1>
-<p th:if="${message}" th:text="${message}" style="color:green"></p>
-<p th:if="${erreur}" th:text="${erreur}" style="color:red"></p>
-<a th:href="@{/admin/enseignants/nouveau}">+ Nouvel enseignant</a>
-<table border="1">
-  <tr><th>Nom</th><th>Email</th><th>Grade</th><th>Département</th><th>Étudiants</th><th>Actions</th></tr>
+
+<div class="entete">
+  <h1><i class="bi bi-person-badge"></i> Enseignants</h1>
+  <a th:href="@{/admin/enseignants/nouveau}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> Nouvel enseignant</a>
+</div>
+
+<th:block th:replace="~{fragments/layout :: alertes}"></th:block>
+
+<table>
+  <tr><th>Nom</th><th>E-mail</th><th>Grade</th><th>Département</th><th>Étudiants</th><th>Actions</th></tr>
   <tr th:each="e : ${enseignants}">
-    <td th:text="${e.prenom + ' ' + e.nom}"></td>
+    <td class="fw-medium" th:text="${e.prenom + ' ' + e.nom}"></td>
     <td th:text="${e.email}"></td>
-    <td th:text="${e.grade}"></td>
-    <td th:text="${e.departement}"></td>
-    <td th:text="${e.nombreEtudiants}"></td>
+    <td th:text="${e.grade} ?: '-'"></td>
+    <td th:text="${e.departement} ?: '-'"></td>
+    <td><span class="badge-statut s-EN_COURS" th:text="${e.nombreEtudiants}"></span></td>
     <td>
-      <a th:href="@{/admin/enseignants/{id}/modifier(id=${e.id})}">Modifier</a>
-      <form th:action="@{/admin/enseignants/{id}/supprimer(id=${e.id})}" method="post"
-            style="display:inline">
-        <button type="submit">Supprimer</button>
-      </form>
+      <div class="actions">
+        <a th:href="@{/admin/enseignants/{id}/modifier(id=${e.id})}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-pencil"></i> Modifier</a>
+        <form th:action="@{/admin/enseignants/{id}/supprimer(id=${e.id})}" method="post"
+              th:attr="data-confirm='Supprimer ' + ${e.prenom} + ' ' + ${e.nom} + ' ?'">
+          <button type="submit" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-trash"></i> Supprimer</button>
+        </form>
+      </div>
     </td>
+  </tr>
+  <tr th:if="${#lists.isEmpty(enseignants)}">
+    <td colspan="6" class="vide"><i class="bi bi-inbox"></i> Aucun enseignant pour l'instant</td>
   </tr>
 </table>
 </body>

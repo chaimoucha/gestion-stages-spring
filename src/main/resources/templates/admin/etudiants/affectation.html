@@ -1,26 +1,44 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Étudiants')}"></head>
+<head th:replace="~{fragments/layout :: head('Affectation')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: menu}"></nav>
-<head><meta charset="UTF-8"><title>Affectation</title></head>
-<body>
-<h1>Affecter un encadrant</h1>
-<p>Étudiant :
-  <b th:text="${etudiantInfo.prenom + ' ' + etudiantInfo.nom}"></b>
-  (<span th:text="${etudiantInfo.matricule}"></span>)</p>
 
-<form th:action="@{/admin/etudiants/{id}/affecter(id=${etudiantInfo.id})}"
-      th:object="${affectation}" method="post">
-  <select th:field="*{enseignantId}">
-    <option value="">-- Choisir un enseignant --</option>
-    <option th:each="ens : ${enseignants}" th:value="${ens.id}"
-            th:text="${ens.prenom + ' ' + ens.nom + ' (' + ens.grade + ')'}"></option>
-  </select>
-  <span th:errors="*{enseignantId}" style="color:red"></span>
-  <br><br>
-  <button type="submit">Affecter</button>
-  <a th:href="@{/admin/etudiants}">Annuler</a>
-</form>
+<div class="ariane">
+  <a th:href="@{/admin/etudiants}">Étudiants</a><i class="bi bi-chevron-right"></i> Affecter un encadrant
+</div>
+<div class="entete">
+  <h1><i class="bi bi-person-plus"></i> Affecter un encadrant</h1>
+</div>
+
+<div class="carte formulaire" style="max-width: 560px;">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <div class="icone-ronde"><i class="bi bi-person"></i></div>
+    <div>
+      <div class="fw-semibold" th:text="${etudiantInfo.prenom + ' ' + etudiantInfo.nom}"></div>
+      <div class="text-secondary small">
+        <span th:text="${etudiantInfo.matricule}"></span> ·
+        <span th:text="${etudiantInfo.encadrantNomComplet} ? 'Encadrant actuel : ' + ${etudiantInfo.encadrantNomComplet} : 'Aucun encadrant'"></span>
+      </div>
+    </div>
+  </div>
+
+  <form th:action="@{/admin/etudiants/{id}/affecter(id=${etudiantInfo.id})}"
+        th:object="${affectation}" method="post" novalidate>
+    <label class="form-label" for="enseignantId">Enseignant encadrant <span class="requis">*</span></label>
+    <select class="form-select" th:field="*{enseignantId}"
+            th:classappend="${#fields.hasErrors('enseignantId')} ? 'is-invalid'">
+      <option value="">Choisir un enseignant</option>
+      <option th:each="ens : ${enseignants}" th:value="${ens.id}"
+              th:text="${ens.prenom + ' ' + ens.nom + ' (' + ens.grade + ')'}"></option>
+    </select>
+    <div class="invalid-feedback" th:errors="*{enseignantId}"></div>
+
+    <div class="pied-formulaire">
+      <a th:href="@{/admin/etudiants}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-person-check"></i> Affecter</button>
+    </div>
+  </form>
+</div>
 </body>
 </html>

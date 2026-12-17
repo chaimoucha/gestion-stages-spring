@@ -3,46 +3,101 @@
 <head th:replace="~{fragments/layout :: head('Tableau de bord')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: menu}"></nav>
-<h1>Tableau de bord</h1>
 
-<h2>Chiffres clés</h2>
-<table border="1">
-  <tr><th>Stages</th><th>Étudiants</th><th>Enseignants</th><th>Entreprises</th></tr>
-  <tr>
-    <td th:text="${stats.totalStages}"></td>
-    <td th:text="${stats.totalEtudiants}"></td>
-    <td th:text="${stats.totalEnseignants}"></td>
-    <td th:text="${stats.totalEntreprises}"></td>
-  </tr>
-</table>
+<div class="entete">
+  <div>
+    <h1><i class="bi bi-speedometer2"></i> Tableau de bord</h1>
+    <p class="sous-titre">Vue d'ensemble des stages de l'établissement</p>
+  </div>
+  <a th:href="@{/admin/stages/nouveau}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nouveau stage</a>
+</div>
 
-<h2>À surveiller</h2>
-<ul>
-  <li>Étudiants sans encadrant : <b th:text="${stats.etudiantsSansEncadrant}"></b>
-      <a th:href="@{/admin/etudiants}">voir</a></li>
-  <li>Étudiants sans stage : <b th:text="${stats.etudiantsSansStage}"></b></li>
-  <li>Avancement moyen :
-      <b th:text="${#numbers.formatDecimal(stats.avancementMoyen, 1, 1)} + ' %'"></b></li>
-</ul>
+<!-- Chiffres clés -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <a th:href="@{/admin/stages}" class="text-decoration-none text-reset">
+      <div class="kpi"><div class="icone"><i class="bi bi-briefcase"></i></div>
+        <div><div class="valeur" th:text="${stats.totalStages}"></div><div class="libelle">Stages</div></div></div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <a th:href="@{/admin/etudiants}" class="text-decoration-none text-reset">
+      <div class="kpi"><div class="icone"><i class="bi bi-people"></i></div>
+        <div><div class="valeur" th:text="${stats.totalEtudiants}"></div><div class="libelle">Étudiants</div></div></div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <a th:href="@{/admin/enseignants}" class="text-decoration-none text-reset">
+      <div class="kpi"><div class="icone"><i class="bi bi-person-badge"></i></div>
+        <div><div class="valeur" th:text="${stats.totalEnseignants}"></div><div class="libelle">Enseignants</div></div></div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <a th:href="@{/admin/entreprises}" class="text-decoration-none text-reset">
+      <div class="kpi"><div class="icone"><i class="bi bi-building"></i></div>
+        <div><div class="valeur" th:text="${stats.totalEntreprises}"></div><div class="libelle">Entreprises</div></div></div>
+    </a>
+  </div>
+</div>
 
-<h2>Stages par statut</h2>
-<table border="1">
-  <tr><th>Statut</th><th>Nombre</th></tr>
-  <tr th:each="entree : ${stats.stagesParStatut}">
-    <td><a th:href="@{/admin/stages(statut=${entree.key})}" th:text="${entree.key}"></a></td>
-    <td th:text="${entree.value}"></td>
-  </tr>
-</table>
+<div class="row g-4">
+  <!-- À surveiller -->
+  <div class="col-lg-5">
+    <div class="carte h-100">
+      <h2 class="carte-titre"><i class="bi bi-bell"></i> À surveiller</h2>
 
-<h2>Stages par entreprise</h2>
-<table border="1">
-  <tr><th>Entreprise</th><th>Nombre</th></tr>
+      <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+        <span><i class="bi bi-person-exclamation text-secondary"></i> Étudiants sans encadrant</span>
+        <span>
+          <span class="badge-statut"
+                th:classappend="${stats.etudiantsSansEncadrant > 0} ? 's-ANNULE' : 's-VALIDE'"
+                th:text="${stats.etudiantsSansEncadrant}"></span>
+          <a th:href="@{/admin/etudiants}" class="ms-2 small">Voir</a>
+        </span>
+      </div>
+      <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+        <span><i class="bi bi-briefcase text-secondary"></i> Étudiants sans stage</span>
+        <span class="badge-statut"
+              th:classappend="${stats.etudiantsSansStage > 0} ? 's-TERMINE' : 's-VALIDE'"
+              th:text="${stats.etudiantsSansStage}"></span>
+      </div>
+      <div class="pt-3">
+        <div class="d-flex justify-content-between mb-1">
+          <span><i class="bi bi-graph-up text-secondary"></i> Avancement moyen</span>
+          <span class="fw-semibold" th:text="${#numbers.formatDecimal(stats.avancementMoyen, 1, 1)} + ' %'"></span>
+        </div>
+        <div class="progress"><div class="progress-bar" th:style="'width:' + ${stats.avancementMoyen} + '%'"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stages par statut -->
+  <div class="col-lg-7">
+    <div class="carte h-100">
+      <h2 class="carte-titre"><i class="bi bi-pie-chart"></i> Stages par statut</h2>
+      <div th:each="entree : ${stats.stagesParStatut}" class="d-flex align-items-center gap-3 py-2">
+        <a th:href="@{/admin/stages(statut=${entree.key})}" style="width: 110px;" class="text-decoration-none">
+          <span th:replace="~{fragments/layout :: badge(${entree.key})}"></span></a>
+        <div class="progress flex-grow-1">
+          <div class="progress-bar"
+               th:style="${'width:' + (stats.totalStages > 0 ? entree.value * 100 / stats.totalStages : 0) + '%'}"></div>
+        </div>
+        <span class="fw-semibold" style="width: 30px; text-align: right;" th:text="${entree.value}"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stages par entreprise -->
+<h2><i class="bi bi-building text-secondary"></i> Stages par entreprise</h2>
+<table>
+  <tr><th>Entreprise</th><th>Nombre de stages</th></tr>
   <tr th:each="entree : ${stats.stagesParEntreprise}">
-    <td th:text="${entree.key}"></td>
-    <td th:text="${entree.value}"></td>
+    <td class="fw-medium" th:text="${entree.key}"></td>
+    <td><span class="badge-statut s-EN_COURS" th:text="${entree.value}"></span></td>
   </tr>
   <tr th:if="${#maps.isEmpty(stats.stagesParEntreprise)}">
-    <td colspan="2">Aucun stage</td>
+    <td colspan="2" class="vide"><i class="bi bi-inbox"></i> Aucun stage</td>
   </tr>
 </table>
 </body>
