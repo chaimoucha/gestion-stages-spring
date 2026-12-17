@@ -186,6 +186,13 @@ body.page-login {
   display: flex; align-items: center; justify-content: center;
 }
 
+/* Utilisateur connecté en bas du menu */
+.sidebar .utilisateur {
+  margin: 24px 10px 0; padding-top: 14px;
+  border-top: 1px solid #E9E5F5; font-size: .85rem; color: #6B6680;
+  word-break: break-all;
+}
+
 /* ===== Téléphone ===== */
 @media (max-width: 768px) {
   body { margin-left: 0; padding: 16px; }

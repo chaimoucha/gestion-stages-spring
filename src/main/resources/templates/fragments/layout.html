@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head th:fragment="head(titre)">
   <meta charset="UTF-8">
@@ -50,29 +51,45 @@
   </div>
 </th:block>
 
-<!-- Menu latéral -->
+<!-- Menu latéral : chaque rôle ne voit que ses liens -->
 <nav th:fragment="menu" class="sidebar">
   <a class="brand" th:href="@{/}"><i class="bi bi-mortarboard-fill"></i> Gestion des stages</a>
 
-  <div class="section">Administration</div>
-  <a class="lien" th:href="@{/admin}" data-prefix="/admin" data-exact="true">
-    <i class="bi bi-speedometer2"></i> Tableau de bord</a>
-  <a class="lien" th:href="@{/admin/etudiants}" data-prefix="/admin/etudiants">
-    <i class="bi bi-people"></i> Étudiants</a>
-  <a class="lien" th:href="@{/admin/enseignants}" data-prefix="/admin/enseignants">
-    <i class="bi bi-person-badge"></i> Enseignants</a>
-  <a class="lien" th:href="@{/admin/entreprises}" data-prefix="/admin/entreprises">
-    <i class="bi bi-building"></i> Entreprises</a>
-  <a class="lien" th:href="@{/admin/stages}" data-prefix="/admin/stages">
-    <i class="bi bi-briefcase"></i> Stages</a>
+  <th:block sec:authorize="hasRole('ADMIN')">
+    <div class="section">Administration</div>
+    <a class="lien" th:href="@{/admin}" data-prefix="/admin" data-exact="true">
+      <i class="bi bi-speedometer2"></i> Tableau de bord</a>
+    <a class="lien" th:href="@{/admin/etudiants}" data-prefix="/admin/etudiants">
+      <i class="bi bi-people"></i> Étudiants</a>
+    <a class="lien" th:href="@{/admin/enseignants}" data-prefix="/admin/enseignants">
+      <i class="bi bi-person-badge"></i> Enseignants</a>
+    <a class="lien" th:href="@{/admin/entreprises}" data-prefix="/admin/entreprises">
+      <i class="bi bi-building"></i> Entreprises</a>
+    <a class="lien" th:href="@{/admin/stages}" data-prefix="/admin/stages">
+      <i class="bi bi-briefcase"></i> Stages</a>
+  </th:block>
 
-  <div class="section">Enseignant</div>
-  <a class="lien" th:href="@{/enseignant/1/etudiants}" data-prefix="/enseignant/">
-    <i class="bi bi-easel"></i> Mes étudiants</a>
+  <th:block sec:authorize="hasRole('ENSEIGNANT')"
+            th:with="eid=${@utilisateurConnecte.idEnseignant(#authentication.name)}">
+    <div class="section">Enseignant</div>
+    <a class="lien" th:href="@{/enseignant/{id}/etudiants(id=${eid})}" data-prefix="/enseignant/">
+      <i class="bi bi-easel"></i> Mes étudiants</a>
+  </th:block>
 
-  <div class="section">Étudiant</div>
-  <a class="lien" th:href="@{/etudiant/1/stage}" data-prefix="/etudiant/">
-    <i class="bi bi-journal-text"></i> Mon stage</a>
+  <th:block sec:authorize="hasRole('ETUDIANT')"
+            th:with="sid=${@utilisateurConnecte.idEtudiant(#authentication.name)}">
+    <div class="section">Étudiant</div>
+    <a class="lien" th:href="@{/etudiant/{id}/stage(id=${sid})}" data-prefix="/etudiant/">
+      <i class="bi bi-journal-text"></i> Mon stage</a>
+  </th:block>
+
+  <div class="utilisateur" sec:authorize="isAuthenticated()">
+    <i class="bi bi-person-circle"></i> <span sec:authentication="name"></span>
+    <form th:action="@{/logout}" method="post" class="mt-2">
+      <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+        <i class="bi bi-box-arrow-right"></i> Déconnexion</button>
+    </form>
+  </div>
 </nav>
 
 <!-- Onglets de l'espace étudiant -->
