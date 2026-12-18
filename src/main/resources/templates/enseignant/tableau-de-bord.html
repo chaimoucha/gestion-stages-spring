@@ -38,63 +38,8 @@
 </div>
 
 <div class="row g-4">
-  <!-- Avancement par étudiant (barres horizontales) -->
-  <div class="col-lg-7">
-    <div class="carte h-100">
-      <h2 class="carte-titre"><i class="bi bi-bar-chart"></i> Avancement par étudiant</h2>
-      <div th:unless="${#lists.isEmpty(stages)}" class="graphique graphique-barres">
-        <canvas id="graphAvancementEtudiants"></canvas></div>
-      <p th:if="${#lists.isEmpty(stages)}" class="vide-graphique"><i class="bi bi-inbox"></i> Aucun stage</p>
-    </div>
-  </div>
-
-  <!-- Avancement moyen (jauge) -->
-  <div class="col-lg-5">
-    <div class="carte h-100">
-      <h2 class="carte-titre"><i class="bi bi-speedometer"></i> Avancement moyen</h2>
-      <div class="graphique graphique-jauge">
-        <canvas id="graphAvancement"></canvas>
-        <div class="centre-jauge">
-          <div class="valeur" th:text="${#numbers.formatDecimal(avancementMoyen, 1, 1)} + ' %'">0 %</div>
-          <div class="libelle">de vos stages</div>
-        </div>
-      </div>
-      <div class="legende mt-4">
-        <div th:each="e : ${stagesParStatut}" class="legende-ligne">
-          <span class="pastille" th:classappend="'p-' + ${e.key}"></span>
-          <span th:replace="~{fragments/layout :: badge(${e.key})}"></span>
-          <span class="ms-auto fw-semibold" th:text="${e.value}"></span>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="row g-4 mt-0">
-  <!-- Étapes de progression (anneau) -->
-  <div class="col-lg-5">
-    <div class="carte h-100">
-      <h2 class="carte-titre"><i class="bi bi-pie-chart"></i> Étapes de progression</h2>
-      <div th:if="${totalEtapes > 0}" class="graphique graphique-anneau">
-        <canvas id="graphEtapes"></canvas>
-        <div class="centre-anneau">
-          <div class="valeur" th:text="${totalEtapes}">0</div>
-          <div class="libelle">étapes</div>
-        </div>
-      </div>
-      <div th:if="${totalEtapes > 0}" class="legende">
-        <div th:each="e : ${etapesParStatut}" class="legende-ligne">
-          <span class="pastille" th:classappend="'p-' + ${e.key}"></span>
-          <span th:replace="~{fragments/layout :: badge(${e.key})}"></span>
-          <span class="ms-auto fw-semibold" th:text="${e.value}"></span>
-        </div>
-      </div>
-      <p th:if="${totalEtapes == 0}" class="vide-graphique"><i class="bi bi-inbox"></i> Aucune étape</p>
-    </div>
-  </div>
-
   <!-- À traiter -->
-  <div class="col-lg-7">
+  <div class="col-lg-5">
     <div class="carte h-100">
       <h2 class="carte-titre"><i class="bi bi-bell"></i> À traiter</h2>
 
@@ -121,6 +66,61 @@
            class="btn btn-sm btn-outline-primary ms-auto">Ouvrir</a>
       </div>
       <p th:if="${#lists.isEmpty(reunions)}" class="text-secondary small mb-0">Aucune réunion prévue.</p>
+    </div>
+  </div>
+
+  <!-- Avancement par étudiant (barres horizontales) -->
+  <div class="col-lg-7">
+    <div class="carte h-100">
+      <h2 class="carte-titre"><i class="bi bi-bar-chart"></i> Avancement par étudiant</h2>
+      <div th:unless="${#lists.isEmpty(stages)}" class="graphique graphique-barres" th:style="'height:' + (${#lists.size(stages)} * 56 + 70) + 'px'">
+        <canvas id="graphAvancementEtudiants"></canvas></div>
+      <p th:if="${#lists.isEmpty(stages)}" class="vide-graphique"><i class="bi bi-inbox"></i> Aucun stage</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-0">
+  <!-- Avancement moyen (jauge) -->
+  <div class="col-lg-6">
+    <div class="carte h-100">
+      <h2 class="carte-titre"><i class="bi bi-speedometer"></i> Avancement moyen</h2>
+      <div class="graphique graphique-jauge">
+        <canvas id="graphAvancement"></canvas>
+        <div class="centre-jauge">
+          <div class="valeur" th:text="${#numbers.formatDecimal(avancementMoyen, 1, 1)} + ' %'">0 %</div>
+          <div class="libelle">de vos stages</div>
+        </div>
+      </div>
+      <div class="legende">
+        <div th:each="e : ${stagesParStatut}" class="legende-ligne">
+          <span class="pastille" th:classappend="'p-' + ${e.key}"></span>
+          <span th:replace="~{fragments/layout :: badge(${e.key})}"></span>
+          <span class="fw-semibold" th:text="${e.value}"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Étapes de progression (anneau) -->
+  <div class="col-lg-6">
+    <div class="carte h-100">
+      <h2 class="carte-titre"><i class="bi bi-pie-chart"></i> Étapes de progression</h2>
+      <div th:if="${totalEtapes > 0}" class="graphique graphique-anneau">
+        <canvas id="graphEtapes"></canvas>
+        <div class="centre-anneau">
+          <div class="valeur" th:text="${totalEtapes}">0</div>
+          <div class="libelle">étapes</div>
+        </div>
+      </div>
+      <div th:if="${totalEtapes > 0}" class="legende">
+        <div th:each="e : ${etapesParStatut}" class="legende-ligne">
+          <span class="pastille" th:classappend="'p-' + ${e.key}"></span>
+          <span th:replace="~{fragments/layout :: badge(${e.key})}"></span>
+          <span class="fw-semibold" th:text="${e.value}"></span>
+        </div>
+      </div>
+      <p th:if="${totalEtapes == 0}" class="vide-graphique"><i class="bi bi-inbox"></i> Aucune étape</p>
     </div>
   </div>
 </div>

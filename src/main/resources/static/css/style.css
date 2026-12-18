@@ -23,7 +23,7 @@ h3 { font-size: 1rem; font-weight: 600; margin-top: 1.4rem; }
 
 /* ===== Menu latéral ===== */
 .sidebar {
-  position: fixed; top: 0; left: 0; bottom: 0;
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 1030;
   width: 250px; padding: 22px 14px;
   background: #F5F3FF; border-right: 1px solid #E9E5F5;
   overflow-y: auto;
@@ -219,9 +219,10 @@ body.page-login {
 .centre-jauge { bottom: 6px; }
 .centre-anneau .valeur, .centre-jauge .valeur { font-size: 1.7rem; font-weight: 600; line-height: 1.1; }
 .centre-anneau .libelle, .centre-jauge .libelle { font-size: .8rem; color: #6B6680; }
-.legende { margin-top: 18px; }
+/* Légendes : éléments côte à côte, retour à la ligne si besoin */
+.legende { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; }
 .legende-ligne {
-  display: flex; align-items: center; gap: 10px; padding: 6px 8px;
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px;
   border-radius: 8px; color: inherit; text-decoration: none;
 }
 .legende-ligne:hover { background: #F5F3FF; }
@@ -280,13 +281,12 @@ body.page-login {
 .ligne-tache { display: flex; align-items: center; gap: 10px; padding: 10px 12px;
                border: 1px solid #F1EEF9; border-radius: 10px; margin-bottom: 8px; }
 
-/* Cartes « Stages suivis » */
-.carte-stage { display: flex; flex-direction: column; margin-bottom: 0; }
-.carte-stage .sujet { font-weight: 500; color: #2E1065; margin: 6px 0 10px; }
-.carte-stage .details { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: #6B6680; }
+/* Cartes « Stages suivis » : une par ligne */
+.liste-stages { display: flex; flex-direction: column; gap: 16px; }
+.carte-stage { margin-bottom: 0; }
+.carte-stage .sujet { font-weight: 500; color: #2E1065; margin: 4px 0 8px; }
+.carte-stage .details { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: .85rem; color: #6B6680; }
 .carte-stage .details i { color: #A78BFA; }
-.carte-stage .btn { margin-top: auto !important; }
-.carte-stage .progress { margin-bottom: 14px; }
 .avatar-petit { width: 32px; height: 32px; border-radius: 50%; background: #EDE9FE; color: #5B21B6;
                 display: inline-flex; align-items: center; justify-content: center; font-weight: 600; }
 

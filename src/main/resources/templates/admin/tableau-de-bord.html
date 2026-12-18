@@ -57,7 +57,7 @@
            class="legende-ligne">
           <span class="pastille" th:classappend="'p-' + ${entree.key}"></span>
           <span th:replace="~{fragments/layout :: badge(${entree.key})}"></span>
-          <span class="ms-auto fw-semibold" th:text="${entree.value}"></span>
+          <span class="fw-semibold" th:text="${entree.value}"></span>
         </a>
       </div>
       <p th:if="${stats.totalStages == 0}" class="vide-graphique"><i class="bi bi-inbox"></i> Aucun stage</p>
