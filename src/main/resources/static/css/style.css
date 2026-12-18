@@ -15,7 +15,7 @@
 /* ===== Page ===== */
 body {
   margin-left: 250px;
-  padding: 28px 36px;
+  padding: 92px 36px 28px;
 }
 h1 { font-size: 1.6rem; font-weight: 600; margin-bottom: 1.2rem; }
 h2 { font-size: 1.2rem; font-weight: 600; margin-top: 2rem; margin-bottom: .8rem; }
@@ -186,17 +186,125 @@ body.page-login {
   display: flex; align-items: center; justify-content: center;
 }
 
-/* Utilisateur connecté en bas du menu */
-.sidebar .utilisateur {
-  margin: 24px 10px 0; padding-top: 14px;
-  border-top: 1px solid #E9E5F5; font-size: .85rem; color: #6B6680;
-  word-break: break-all;
+/* ===== Barre du haut : utilisateur connecté ===== */
+.barre-haut {
+  position: fixed; top: 0; left: 250px; right: 0; z-index: 1000;
+  height: 64px; padding: 0 36px;
+  display: flex; align-items: center; justify-content: flex-end; gap: 18px;
+  background: rgba(255, 255, 255, .92); backdrop-filter: blur(6px);
+  border-bottom: 1px solid #E9E5F5;
 }
+.barre-haut .profil { display: flex; align-items: center; gap: 10px; }
+.barre-haut .avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #EDE9FE; color: #5B21B6; font-weight: 600; font-size: .85rem;
+}
+.barre-haut .identite { display: flex; flex-direction: column; line-height: 1.2; }
+.barre-haut .nom { font-weight: 600; color: #2E1065; font-size: .92rem; }
+.barre-haut .role { font-size: .75rem; color: #6B6680; }
+.barre-haut form { padding-left: 18px; border-left: 1px solid #E9E5F5; }
+
+
+/* ===== Graphiques du tableau de bord ===== */
+.graphique { position: relative; }
+.graphique-anneau { height: 220px; }
+.graphique-anneau.petit { height: 200px; }
+.graphique-barres { height: 300px; }
+.graphique-jauge { height: 170px; margin-top: 10px; }
+.centre-anneau, .centre-jauge {
+  position: absolute; left: 0; right: 0; text-align: center; pointer-events: none;
+}
+.centre-anneau { top: 50%; transform: translateY(-50%); }
+.centre-jauge { bottom: 6px; }
+.centre-anneau .valeur, .centre-jauge .valeur { font-size: 1.7rem; font-weight: 600; line-height: 1.1; }
+.centre-anneau .libelle, .centre-jauge .libelle { font-size: .8rem; color: #6B6680; }
+.legende { margin-top: 18px; }
+.legende-ligne {
+  display: flex; align-items: center; gap: 10px; padding: 6px 8px;
+  border-radius: 8px; color: inherit; text-decoration: none;
+}
+.legende-ligne:hover { background: #F5F3FF; }
+.pastille { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.p-EN_ATTENTE { background: #B4AFC4; }
+.p-EN_COURS   { background: #7C3AED; }
+.p-TERMINE    { background: #F59E0B; }
+.p-VALIDE     { background: #10B981; }
+.p-ANNULE     { background: #F43F5E; }
+.vide-graphique { text-align: center; color: #6B6680; padding: 40px 0; margin: 0; }
+
+
+/* ===== Onglets de la page de suivi ===== */
+.onglets {
+  gap: 4px; border-bottom: 1px solid #E9E5F5; margin-bottom: 0;
+  flex-wrap: nowrap; overflow-x: auto;
+}
+.onglets .nav-link {
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 10px 16px; border: none; border-bottom: 3px solid transparent;
+  border-radius: 0; background: none; color: #6B6680; font-weight: 500;
+}
+.onglets .nav-link i { color: #A78BFA; }
+.onglets .nav-link:hover { color: #5B21B6; background: #F5F3FF; }
+.onglets .nav-link.active { color: #5B21B6; border-bottom-color: #7C3AED; }
+.onglets .nav-link.active i { color: #7C3AED; }
+.onglets .compteur {
+  min-width: 22px; padding: 1px 7px; border-radius: 999px;
+  background: #F1F0F5; color: #4B4760; font-size: .75rem; text-align: center;
+}
+.onglets .nav-link.active .compteur { background: #EDE9FE; color: #5B21B6; }
+.onglets .pastille-alerte {
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+  background: #F59E0B; color: #FFFFFF; font-size: .72rem; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.onglet-contenu { border-top-left-radius: 0; border-top-right-radius: 0; border-top: none; }
+.zone-ajout {
+  margin-top: 12px; padding: 18px; border-radius: 12px;
+  background: #FAF9FF; border: 1px dashed #DDD6FE;
+}
+
+/* Aide sous le formulaire de connexion */
+.aide-connexion { margin: 18px 0 0; text-align: center; font-size: .85rem; color: #6B6680; }
+.aide-connexion i { color: #A78BFA; }
+
+/* ===== Espace enseignant ===== */
+.p-A_FAIRE  { background: #B4AFC4; }
+.p-SOUMISE  { background: #F59E0B; }
+.p-VALIDEE  { background: #10B981; }
+.p-REJETEE  { background: #F43F5E; }
+.icone-alerte { background: #FFEDD5 !important; color: #C2410C !important; }
+.sous-carte { font-size: .82rem; text-transform: uppercase; letter-spacing: .05em;
+              color: #6B6680; margin: 14px 0 8px; font-weight: 600; }
+.sous-carte:first-of-type { margin-top: 0; }
+.ligne-tache { display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+               border: 1px solid #F1EEF9; border-radius: 10px; margin-bottom: 8px; }
+
+/* Cartes « Stages suivis » */
+.carte-stage { display: flex; flex-direction: column; margin-bottom: 0; }
+.carte-stage .sujet { font-weight: 500; color: #2E1065; margin: 6px 0 10px; }
+.carte-stage .details { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: #6B6680; }
+.carte-stage .details i { color: #A78BFA; }
+.carte-stage .btn { margin-top: auto !important; }
+.carte-stage .progress { margin-bottom: 14px; }
+.avatar-petit { width: 32px; height: 32px; border-radius: 50%; background: #EDE9FE; color: #5B21B6;
+                display: inline-flex; align-items: center; justify-content: center; font-weight: 600; }
+
+/* Liste « Prochaines réunions » (style agenda) */
+.ligne-agenda { display: flex; align-items: center; gap: 18px; padding: 14px 4px;
+                border-bottom: 1px solid #F1EEF9; }
+.ligne-agenda:last-of-type { border-bottom: none; }
+.date-agenda { width: 64px; text-align: center; border-radius: 12px; padding: 6px 0;
+               background: #F5F3FF; color: #5B21B6; flex-shrink: 0; }
+.date-agenda .jour { font-size: 1.4rem; font-weight: 700; line-height: 1.1; }
+.date-agenda .mois { font-size: .7rem; text-transform: uppercase; }
 
 /* ===== Téléphone ===== */
 @media (max-width: 768px) {
   body { margin-left: 0; padding: 16px; }
   .sidebar { position: static; width: auto; margin: -16px -16px 16px; }
+  .barre-haut { position: static; height: auto; padding: 10px 0; margin-bottom: 12px;
+                background: none; justify-content: space-between; }
   .pied-formulaire { justify-content: stretch; }
   .pied-formulaire .btn { flex: 1; }
 }

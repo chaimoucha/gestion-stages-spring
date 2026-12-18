@@ -11,7 +11,6 @@
   </div>
 </div>
 
-<ul th:replace="~{fragments/layout :: menuEtudiant(${etudiantId})}"></ul>
 <th:block th:replace="~{fragments/layout :: alertes}"></th:block>
 
 <div class="row g-4">
@@ -61,8 +60,11 @@
               <div class="small text-secondary" th:text="${l.description}"></div></td>
           <td>
             <div class="actions">
-              <a th:href="${l.lien}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
+              <a th:if="${#strings.startsWith(#strings.toLowerCase(l.lien), 'https://') or #strings.startsWith(#strings.toLowerCase(l.lien), 'http://')}"
+                 th:href="${l.lien}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
                 <i class="bi bi-box-arrow-up-right"></i> Ouvrir</a>
+              <span th:unless="${#strings.startsWith(#strings.toLowerCase(l.lien), 'https://') or #strings.startsWith(#strings.toLowerCase(l.lien), 'http://')}" class="small text-danger">
+                <i class="bi bi-shield-exclamation"></i> Lien non sûr</span>
               <form th:action="@{/etudiant/{eid}/livrables/{id}/supprimer(eid=${etudiantId}, id=${l.id})}"
                     method="post" th:attr="data-confirm='Supprimer le livrable « ' + ${l.titre} + ' » ?'">
                 <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">

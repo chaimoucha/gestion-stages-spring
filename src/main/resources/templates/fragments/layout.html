@@ -9,7 +9,9 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
         crossorigin="anonymous">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet"
+        integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ"
+        crossorigin="anonymous">
   <link rel="stylesheet" th:href="@{/css/style.css}">
   <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
           integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
@@ -72,35 +74,49 @@
   <th:block sec:authorize="hasRole('ENSEIGNANT')"
             th:with="eid=${@utilisateurConnecte.idEnseignant(#authentication.name)}">
     <div class="section">Enseignant</div>
-    <a class="lien" th:href="@{/enseignant/{id}/etudiants(id=${eid})}" data-prefix="/enseignant/">
-      <i class="bi bi-easel"></i> Mes étudiants</a>
+    <a class="lien" th:href="@{/enseignant/{id}/tableau-de-bord(id=${eid})}"
+       th:attr="data-prefix='/enseignant/' + ${eid} + '/tableau-de-bord'">
+      <i class="bi bi-speedometer2"></i> Tableau de bord</a>
+    <a class="lien" th:href="@{/enseignant/{id}/etudiants(id=${eid})}"
+       th:attr="data-prefix='/enseignant/' + ${eid} + '/etudiants'">
+      <i class="bi bi-people"></i> Mes étudiants</a>
+    <a class="lien" th:href="@{/enseignant/{id}/stages(id=${eid})}"
+       th:attr="data-prefix='/enseignant/' + ${eid} + '/stages'">
+      <i class="bi bi-briefcase"></i> Stages suivis</a>
+    <a class="lien" th:href="@{/enseignant/{id}/reunions(id=${eid})}"
+       th:attr="data-prefix='/enseignant/' + ${eid} + '/reunions'">
+      <i class="bi bi-calendar-event"></i> Prochaines réunions</a>
   </th:block>
 
   <th:block sec:authorize="hasRole('ETUDIANT')"
             th:with="sid=${@utilisateurConnecte.idEtudiant(#authentication.name)}">
     <div class="section">Étudiant</div>
-    <a class="lien" th:href="@{/etudiant/{id}/stage(id=${sid})}" data-prefix="/etudiant/">
+    <a class="lien" th:href="@{/etudiant/{id}/stage(id=${sid})}"
+       th:attr="data-prefix='/etudiant/' + ${sid} + '/stage'">
       <i class="bi bi-journal-text"></i> Mon stage</a>
+    <a class="lien" th:href="@{/etudiant/{id}/avancements(id=${sid})}"
+       th:attr="data-prefix='/etudiant/' + ${sid} + '/avancements'">
+      <i class="bi bi-graph-up"></i> Mes avancements</a>
+    <a class="lien" th:href="@{/etudiant/{id}/livrables(id=${sid})}"
+       th:attr="data-prefix='/etudiant/' + ${sid} + '/livrables'">
+      <i class="bi bi-folder2-open"></i> Mes livrables</a>
   </th:block>
 
-  <div class="utilisateur" sec:authorize="isAuthenticated()">
-    <i class="bi bi-person-circle"></i> <span sec:authentication="name"></span>
-    <form th:action="@{/logout}" method="post" class="mt-2">
-      <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+  <!-- Barre du haut : utilisateur connecté et déconnexion -->
+  <div class="barre-haut" sec:authorize="isAuthenticated()">
+    <div class="profil">
+      <span class="avatar" th:text="${@utilisateurConnecte.initiales(#authentication)}">AD</span>
+      <span class="identite">
+        <span class="nom" th:text="${@utilisateurConnecte.nomAffiche(#authentication)}">Nom</span>
+        <span class="role" th:text="${@utilisateurConnecte.roleAffiche(#authentication)}">Rôle</span>
+      </span>
+    </div>
+    <form th:action="@{/logout}" method="post" class="m-0">
+      <button type="submit" class="btn btn-sm btn-outline-primary">
         <i class="bi bi-box-arrow-right"></i> Déconnexion</button>
     </form>
   </div>
 </nav>
-
-<!-- Onglets de l'espace étudiant -->
-<ul th:fragment="menuEtudiant(etudiantId)" class="nav nav-pills mb-4">
-  <li class="nav-item"><a class="nav-link" th:href="@{/etudiant/{id}/stage(id=${etudiantId})}">
-    <i class="bi bi-journal-text"></i> Mon stage</a></li>
-  <li class="nav-item"><a class="nav-link" th:href="@{/etudiant/{id}/avancements(id=${etudiantId})}">
-    <i class="bi bi-graph-up"></i> Mes avancements</a></li>
-  <li class="nav-item"><a class="nav-link" th:href="@{/etudiant/{id}/livrables(id=${etudiantId})}">
-    <i class="bi bi-folder2-open"></i> Mes livrables</a></li>
-</ul>
 
 </body>
 </html>

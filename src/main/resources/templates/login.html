@@ -11,7 +11,8 @@
   </div>
 
   <div th:if="${param.error}" class="alert alert-danger py-2">
-    <i class="bi bi-exclamation-triangle"></i> E-mail ou mot de passe incorrect.</div>
+    <i class="bi bi-exclamation-triangle"></i> E-mail ou mot de passe incorrect.
+    <div class="small mt-1">Après 5 échecs, la connexion est bloquée 15 minutes.</div></div>
   <div th:if="${param.logout}" class="alert alert-success py-2">
     <i class="bi bi-check-circle"></i> Vous êtes déconnecté.</div>
 
@@ -33,6 +34,10 @@
     <button type="submit" class="btn btn-primary w-100 mt-4 py-2">
       <i class="bi bi-box-arrow-in-right"></i> Se connecter</button>
   </form>
+
+  <p class="aide-connexion">
+    <i class="bi bi-question-circle"></i> Mot de passe oublié ? Contactez l'administration de l'IIT.
+  </p>
 </div>
 </body>
 </html>

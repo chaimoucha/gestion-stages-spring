@@ -10,12 +10,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Onglet actif de l'espace étudiant
-  document.querySelectorAll(".nav-pills .nav-link").forEach(onglet => {
-    if (new URL(onglet.href).pathname === chemin) {
-      onglet.classList.add("active");
-    }
+  // Page de suivi : garde l'onglet choisi dans l'adresse (un rafraîchissement revient au même onglet)
+  document.querySelectorAll(".onglets [data-onglet]").forEach(bouton => {
+    bouton.addEventListener("shown.bs.tab", () => {
+      const url = new URL(window.location);
+      url.searchParams.set("onglet", bouton.dataset.onglet);
+      history.replaceState(null, "", url);
+    });
   });
+
 });
 
 // Confirmation avant les actions sensibles (formulaires avec data-confirm)
