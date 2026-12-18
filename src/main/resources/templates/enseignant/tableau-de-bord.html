@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tableau de bord')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<div class="entete">
+  <div>
+    <h1><i class="bi bi-speedometer2"></i>
+      <span th:text="'Espace de ' + ${enseignant.prenom} + ' ' + ${enseignant.nom}"></span></h1>
+    <p class="sous-titre" th:text="${enseignant.grade} ?: 'Enseignant encadrant'"></p>
+  </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: alertes}"></th:block>
+
+<!-- Chiffres clés : chacun mène à sa page -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <a th:href="@{/enseignant/{id}/etudiants(id=${enseignant.id})}" class="text-decoration-none text-reset">
+      <div class="kpi"><div class="icone"><i class="bi bi-people"></i></div>
+        <div><div class="valeur" th:text="${#lists.size(etudiants)}"></div><div class="libelle">Étudiants encadrés</div></div></div></a>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <a th:href="@{/enseignant/{id}/stages(id=${enseignant.id})}" class="text-decoration-none text-reset">
+      <div class="kpi"><div class="icone"><i class="bi bi-briefcase"></i></div>
+        <div><div class="valeur" th:text="${#lists.size(stages)}"></div><div class="libelle">Stages suivis</div></div></div></a>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <a th:href="@{/enseignant/{id}/reunions(id=${enseignant.id})}" class="text-decoration-none text-reset">
+      <div class="kpi"><div class="icone"><i class="bi bi-calendar-event"></i></div>
+        <div><div class="valeur" th:text="${#lists.size(reunions)}"></div><div class="libelle">Réunions à venir</div></div></div></a>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi"><div class="icone icone-alerte"><i class="bi bi-hourglass-split"></i></div>
+      <div><div class="valeur" th:text="${#lists.size(etapesAValider)}"></div><div class="libelle">Étapes à valider</div></div></div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Avancement par étudiant (barres horizontales) -->
+  <div class="col-lg-7">
+    <div class="carte h-100">
+      <h2 class="carte-titre"><i class="bi bi-bar-chart"></i> Avancement par étudiant</h2>
+      <div th:unless="${#lists.isEmpty(stages)}" class="graphique graphique-barres">
+        <canvas id="graphAvancementEtudiants"></canvas></div>
+      <p th:if="${#lists.isEmpty(stages)}" class="vide-graphique"><i class="bi bi-inbox"></i> Aucun stage</p>
+    </div>
+  </div>
+
+  <!-- Avancement moyen (jauge) -->
+  <div class="col-lg-5">
+    <div class="carte h-100">
+      <h2 class="carte-titre"><i class="bi bi-speedometer"></i> Avancement moyen</h2>
+      <div class="graphique graphique-jauge">
+        <canvas id="graphAvancement"></canvas>
+        <div class="centre-jauge">
+          <div class="valeur" th:text="${#numbers.formatDecimal(avancementMoyen, 1, 1)} + ' %'">0 %</div>
+          <div class="libelle">de vos stages</div>
+        </div>
+      </div>
+      <div class="legende mt-4">
+        <div th:each="e : ${stagesParStatut}" class="legende-ligne">
+          <span class="pastille" th:classappend="'p-' + ${e.key}"></span>
+          <span th:replace="~{fragments/layout :: badge(${e.key})}"></span>
+          <span class="ms-auto fw-semibold" th:text="${e.value}"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-0">
+  <!-- Étapes de progression (anneau) -->
+  <div class="col-lg-5">
+    <div class="carte h-100">
+      <h2 class="carte-titre"><i class="bi bi-pie-chart"></i> Étapes de progression</h2>
+      <div th:if="${totalEtapes > 0}" class="graphique graphique-anneau">
+        <canvas id="graphEtapes"></canvas>
+        <div class="centre-anneau">
+          <div class="valeur" th:text="${totalEtapes}">0</div>
+          <div class="libelle">étapes</div>
+        </div>
+      </div>
+      <div th:if="${totalEtapes > 0}" class="legende">
+        <div th:each="e : ${etapesParStatut}" class="legende-ligne">
+          <span class="pastille" th:classappend="'p-' + ${e.key}"></span>
+          <span th:replace="~{fragments/layout :: badge(${e.key})}"></span>
+          <span class="ms-auto fw-semibold" th:text="${e.value}"></span>
+        </div>
+      </div>
+      <p th:if="${totalEtapes == 0}" class="vide-graphique"><i class="bi bi-inbox"></i> Aucune étape</p>
+    </div>
+  </div>
+
+  <!-- À traiter -->
+  <div class="col-lg-7">
+    <div class="carte h-100">
+      <h2 class="carte-titre"><i class="bi bi-bell"></i> À traiter</h2>
+
+      <h3 class="sous-carte">Étapes soumises à valider</h3>
+      <div th:each="a : ${etapesAValider}" class="ligne-tache">
+        <span class="pastille p-SOUMISE"></span>
+        <span><span class="fw-semibold" th:text="${a.etudiant}"></span> :
+          <span th:text="${a.titre}"></span></span>
+        <a th:href="@{/enseignant/{eid}/stages/{sid}(eid=${enseignant.id}, sid=${a.stageId}, onglet='etapes')}"
+           class="btn btn-sm btn-success ms-auto"><i class="bi bi-check2-square"></i> Valider</a>
+      </div>
+      <p th:if="${#lists.isEmpty(etapesAValider)}" class="text-secondary small mb-0">
+        <i class="bi bi-check-circle text-success"></i> Aucune étape en attente.</p>
+
+      <h3 class="sous-carte">Prochaine réunion</h3>
+      <div th:if="${!#lists.isEmpty(reunions)}" th:with="r=${reunions[0]}" class="ligne-tache">
+        <span class="pastille p-EN_COURS"></span>
+        <span>
+          <span class="fw-semibold" th:text="${#temporals.format(r.dateHeure, 'dd/MM/yyyy HH:mm')}"></span>
+          avec <span th:text="${r.etudiantNomComplet}"></span>
+          <span class="text-secondary" th:text="'(' + (${r.lieu} ?: 'lieu non précisé') + ')'"></span>
+        </span>
+        <a th:href="@{/enseignant/{eid}/stages/{sid}(eid=${enseignant.id}, sid=${r.stageId}, onglet='reunions')}"
+           class="btn btn-sm btn-outline-primary ms-auto">Ouvrir</a>
+      </div>
+      <p th:if="${#lists.isEmpty(reunions)}" class="text-secondary small mb-0">Aucune réunion prévue.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Données des graphiques (lues par js/enseignant-tableau.js, sans script dans la page) -->
+<div id="donnees-enseignant" hidden th:data-avancement="${avancementMoyen}">
+  <span th:each="s : ${stages}" class="d-stage"
+        th:data-cle="${s.etudiantNomComplet}" th:data-valeur="${s.pourcentageAvancement}"></span>
+  <span th:each="e : ${etapesParStatut}" class="d-etape"
+        th:data-cle="${e.key}" th:data-valeur="${e.value}"></span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"
+        integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG"
+        crossorigin="anonymous"></script>
+<script th:src="@{/js/enseignant-tableau.js}"></script>
+</body>
+</html>
