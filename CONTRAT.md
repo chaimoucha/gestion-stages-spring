@@ -177,6 +177,7 @@ Chaque formulaire contient le jeton CSRF (ajouté automatiquement par `th:action
 | `/stages/{stageId}?onglet=` | | `enseignant/suivi` (onglets : `etapes`, `reunions`, `observations`, `avancements`, `livrables`) |
 | | `/stages/{stageId}/reunions` | planifier |
 | | `/reunions/{id}/compte-rendu` | compte rendu |
+| | `/reunions/{id}/modifier` | modifier (déplacer) une réunion planifiée |
 | | `/reunions/{id}/annuler` | annuler |
 | | `/stages/{stageId}/observations` | ajouter |
 | | `/stages/{stageId}/etapes` | créer une étape |

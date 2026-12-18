@@ -209,6 +209,24 @@ public class EnseignantController {
         return retourSuivi(enseignantId, stageId, "reunions");
     }
 
+    /** Modifier (déplacer) une réunion encore PLANIFIEE. Le service refuse sinon (BusinessException). */
+    @PostMapping("/reunions/{id}/modifier")
+    public String modifierReunion(@PathVariable Long enseignantId, @PathVariable Long id,
+                                  @Valid ReunionRequest req, BindingResult br, RedirectAttributes ra) {
+        Long stageId = reunionService.findById(id).stageId();
+        if (br.hasErrors()) {
+            ra.addFlashAttribute("erreur", messageErreurs(br));
+        } else {
+            try {
+                reunionService.update(id, enseignantId, req);
+                ra.addFlashAttribute("message", "Réunion modifiée");
+            } catch (BusinessException e) {
+                ra.addFlashAttribute("erreur", e.getMessage());
+            }
+        }
+        return retourSuivi(enseignantId, stageId, "reunions");
+    }
+
     @PostMapping("/reunions/{id}/annuler")
     public String annulerReunion(@PathVariable Long enseignantId, @PathVariable Long id,
                                  RedirectAttributes ra) {

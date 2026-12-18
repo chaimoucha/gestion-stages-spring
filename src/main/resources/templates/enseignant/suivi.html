@@ -157,10 +157,29 @@
               <textarea name="compteRendu" rows="2" class="form-control form-control-sm mb-1" placeholder="Compte rendu"></textarea>
               <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check-lg"></i> Enregistrer</button>
             </form>
-            <form th:action="@{/enseignant/{eid}/reunions/{id}/annuler(eid=${enseignantId}, id=${r.id})}"
-                  method="post" data-confirm="Annuler cette réunion ?">
-              <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle"></i> Annuler la réunion</button>
-            </form>
+            <div class="d-flex gap-1 flex-wrap">
+              <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse"
+                      th:attr="data-bs-target='#modif-reunion-' + ${r.id}">
+                <i class="bi bi-pencil"></i> Modifier</button>
+              <form th:action="@{/enseignant/{eid}/reunions/{id}/annuler(eid=${enseignantId}, id=${r.id})}"
+                    method="post" data-confirm="Annuler cette réunion ?">
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle"></i> Annuler la réunion</button>
+              </form>
+            </div>
+            <!-- Modifier (déplacer) une réunion planifiée -->
+            <div class="collapse" th:id="'modif-reunion-' + ${r.id}">
+              <form th:action="@{/enseignant/{eid}/reunions/{id}/modifier(eid=${enseignantId}, id=${r.id})}"
+                    method="post" class="zone-ajout">
+                <label class="form-label small">Date et heure <span class="requis">*</span></label>
+                <input type="datetime-local" name="dateHeure" required class="form-control form-control-sm mb-2"
+                       th:value="${#temporals.format(r.dateHeure, 'yyyy-MM-dd')} + 'T' + ${#temporals.format(r.dateHeure, 'HH:mm')}">
+                <label class="form-label small">Lieu</label>
+                <input name="lieu" class="form-control form-control-sm mb-2" th:value="${r.lieu}">
+                <label class="form-label small">Ordre du jour</label>
+                <input name="ordreDuJour" class="form-control form-control-sm mb-2" th:value="${r.ordreDuJour}">
+                <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check-lg"></i> Enregistrer les modifications</button>
+              </form>
+            </div>
           </th:block>
         </td>
       </tr>
