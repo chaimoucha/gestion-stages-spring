@@ -14,6 +14,9 @@ public interface AvancementRepository extends JpaRepository<Avancement, Long> {
     /** Derniere declaration d'un stage. */
     Optional<Avancement> findFirstByStageIdOrderByDateDeclarationDescIdDesc(Long stageId);
 
+    /** Vrai si au moins une declaration fait reference a cette etape. */
+    boolean existsByEtapeId(Long etapeId);
+
     /** Moyenne du dernier pourcentage declare, tous stages confondus (null si aucun). */
     @Query("""
             select avg(a.pourcentage) from Avancement a

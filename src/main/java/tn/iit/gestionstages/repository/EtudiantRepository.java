@@ -1,6 +1,7 @@
 package tn.iit.gestionstages.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import tn.iit.gestionstages.domain.Etudiant;
 
 import java.util.List;
@@ -24,6 +25,7 @@ public interface EtudiantRepository extends JpaRepository<Etudiant, Long> {
 
     long countByEncadrantIsNull();
 
-    /** Etudiants qui n'ont pas encore de stage. */
-    long countByStageIsNull();
+    /** Nombre d'etudiants qui n'ont pas encore de stage. */
+    @Query("select count(e) from Etudiant e where not exists (select s from Stage s where s.etudiant = e)")
+    long countSansStage();
 }
