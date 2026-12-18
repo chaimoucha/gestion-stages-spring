@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Prochaines réunions')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<div class="entete">
+  <div>
+    <h1><i class="bi bi-calendar-event"></i> Prochaines réunions</h1>
+    <p class="sous-titre" th:text="${#lists.size(reunions)} + ' réunion(s) planifiée(s)'"></p>
+  </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: alertes}"></th:block>
+
+<div class="carte">
+  <div th:each="r : ${reunions}" class="ligne-agenda">
+    <div class="date-agenda">
+      <div class="jour" th:text="${#temporals.format(r.dateHeure, 'dd')}">25</div>
+      <div class="mois" th:text="${#temporals.format(r.dateHeure, 'MM/yyyy')}">déc.</div>
+    </div>
+    <div class="flex-grow-1">
+      <div class="fw-semibold" th:text="${r.etudiantNomComplet}"></div>
+      <div class="text-secondary small">
+        <i class="bi bi-clock"></i> <span th:text="${#temporals.format(r.dateHeure, 'HH:mm')}"></span>
+        <span class="ms-3"><i class="bi bi-geo-alt"></i> <span th:text="${r.lieu} ?: 'Lieu non précisé'"></span></span>
+      </div>
+      <div class="small mt-1" th:if="${r.ordreDuJour}" th:text="${r.ordreDuJour}"></div>
+    </div>
+    <a th:href="@{/enseignant/{eid}/stages/{sid}(eid=${enseignant.id}, sid=${r.stageId}, onglet='reunions')}"
+       class="btn btn-sm btn-outline-primary"><i class="bi bi-box-arrow-in-right"></i> Ouvrir</a>
+  </div>
+  <p th:if="${#lists.isEmpty(reunions)}" class="vide-graphique"><i class="bi bi-calendar-x"></i> Aucune réunion prévue</p>
+</div>
+</body>
+</html>

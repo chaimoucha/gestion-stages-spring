@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stages suivis')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<div class="entete">
+  <div>
+    <h1><i class="bi bi-briefcase"></i> Stages suivis</h1>
+    <p class="sous-titre" th:text="${#lists.size(stages)} + ' stage(s) que vous encadrez'"></p>
+  </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: alertes}"></th:block>
+
+<div class="row g-4">
+  <div class="col-md-6 col-xl-4" th:each="s : ${stages}">
+    <div class="carte carte-stage h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="avatar-petit" th:text="${#strings.substring(s.etudiantNomComplet, 0, 1)}">A</span>
+          <span class="fw-semibold" th:text="${s.etudiantNomComplet}"></span>
+        </div>
+        <span th:replace="~{fragments/layout :: badge(${s.statut})}"></span>
+      </div>
+      <div class="sujet" th:text="${s.sujet}"></div>
+      <div class="details">
+        <span><i class="bi bi-building"></i> <span th:text="${s.entrepriseNom}"></span></span>
+        <span><i class="bi bi-calendar3"></i>
+          <span th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy')} + ' → ' + ${#temporals.format(s.dateFin, 'dd/MM/yyyy')}"></span></span>
+      </div>
+      <div class="d-flex justify-content-between small mt-3 mb-1">
+        <span class="text-secondary">Avancement</span>
+        <span class="fw-semibold" th:text="${s.pourcentageAvancement + ' %'}"></span>
+      </div>
+      <div class="progress"><div class="progress-bar" th:style="'width:' + ${s.pourcentageAvancement} + '%'"></div></div>
+      <a th:href="@{/enseignant/{eid}/stages/{sid}(eid=${enseignant.id}, sid=${s.id})}"
+         class="btn btn-primary w-100 mt-3"><i class="bi bi-clipboard-check"></i> Suivre le stage</a>
+    </div>
+  </div>
+  <div class="col-12" th:if="${#lists.isEmpty(stages)}">
+    <div class="carte vide-graphique"><i class="bi bi-inbox"></i> Aucun stage</div>
+  </div>
+</div>
+</body>
+</html>

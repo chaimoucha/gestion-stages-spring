@@ -1,5 +1,10 @@
 package tn.iit.gestionstages.web.mvc;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Controller;
@@ -10,12 +15,16 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
+import tn.iit.gestionstages.domain.enums.StatutEtape;
+import tn.iit.gestionstages.domain.enums.StatutStage;
 import tn.iit.gestionstages.domain.enums.TypeObservation;
 import tn.iit.gestionstages.dto.CompteRenduRequest;
 import tn.iit.gestionstages.dto.EtapeRequest;
+import tn.iit.gestionstages.dto.EtapeResponse;
 import tn.iit.gestionstages.dto.ObservationRequest;
 import tn.iit.gestionstages.dto.ReunionRequest;
 import tn.iit.gestionstages.dto.StageResponse;
@@ -56,8 +65,13 @@ public class EnseignantController {
 
     /* ---------- Outils ---------- */
 
-    private String retourSuivi(Long enseignantId, Long stageId) {
-        return "redirect:/enseignant/" + enseignantId + "/stages/" + stageId;
+    /** Onglets de la page de suivi. */
+    private static final Set<String> ONGLETS =
+            Set.of("etapes", "reunions", "observations", "avancements", "livrables");
+
+    /** Retour à la page de suivi, sur l'onglet où l'action a été faite. */
+    private String retourSuivi(Long enseignantId, Long stageId, String onglet) {
+        return "redirect:/enseignant/" + enseignantId + "/stages/" + stageId + "?onglet=" + onglet;
     }
 
     private String messageErreurs(BindingResult br) {
@@ -69,26 +83,89 @@ public class EnseignantController {
 
     /* ---------- Pages ---------- */
 
-    @GetMapping("/etudiants")
-    public String etudiants(@PathVariable Long enseignantId, Model model) {
+    /** Une étape soumise qui attend la validation de l'enseignant. */
+    public record EtapeAValider(Long stageId, String etudiant, String titre) { }
+
+    /** Données communes aux pages de l'espace enseignant. */
+    private void espace(Long enseignantId, Model model) {
         model.addAttribute("enseignant", enseignantService.findById(enseignantId));
         model.addAttribute("etudiants", enseignantService.findEtudiantsAffectes(enseignantId));
         model.addAttribute("stages", stageService.findByEncadrant(enseignantId));
         model.addAttribute("reunions", reunionService.findProchainesParEnseignant(enseignantId));
+    }
+
+    /** Tableau de bord : chiffres clés, graphiques et tâches à traiter. */
+    @GetMapping("/tableau-de-bord")
+    public String tableauDeBord(@PathVariable Long enseignantId, Model model) {
+        espace(enseignantId, model);
+        List<StageResponse> stages = stageService.findByEncadrant(enseignantId);
+
+        Map<StatutStage, Long> stagesParStatut = new EnumMap<>(StatutStage.class);
+        for (StatutStage st : StatutStage.values()) {
+            long n = stages.stream().filter(x -> x.statut() == st).count();
+            if (n > 0) {
+                stagesParStatut.put(st, n);
+            }
+        }
+
+        Map<StatutEtape, Long> etapesParStatut = new EnumMap<>(StatutEtape.class);
+        for (StatutEtape st : StatutEtape.values()) {
+            etapesParStatut.put(st, 0L);
+        }
+        List<EtapeAValider> aValider = new ArrayList<>();
+        for (StageResponse stage : stages) {
+            for (EtapeResponse e : etapeService.findByStage(stage.id())) {
+                etapesParStatut.merge(e.statut(), 1L, Long::sum);
+                if (e.statut() == StatutEtape.SOUMISE) {
+                    aValider.add(new EtapeAValider(stage.id(), stage.etudiantNomComplet(), e.titre()));
+                }
+            }
+        }
+        long totalEtapes = etapesParStatut.values().stream().mapToLong(Long::longValue).sum();
+
+        model.addAttribute("stagesParStatut", stagesParStatut);
+        model.addAttribute("etapesParStatut", etapesParStatut);
+        model.addAttribute("totalEtapes", totalEtapes);
+        model.addAttribute("etapesAValider", aValider);
+        model.addAttribute("avancementMoyen",
+                stages.stream().mapToInt(StageResponse::pourcentageAvancement).average().orElse(0));
+        return "enseignant/tableau-de-bord";
+    }
+
+    @GetMapping("/etudiants")
+    public String etudiants(@PathVariable Long enseignantId, Model model) {
+        espace(enseignantId, model);
         return "enseignant/etudiants";
+    }
+
+    @GetMapping("/stages")
+    public String stages(@PathVariable Long enseignantId, Model model) {
+        espace(enseignantId, model);
+        return "enseignant/stages";
+    }
+
+    @GetMapping("/reunions")
+    public String reunions(@PathVariable Long enseignantId, Model model) {
+        espace(enseignantId, model);
+        return "enseignant/reunions";
     }
 
     @GetMapping("/stages/{stageId}")
     public String suivi(@PathVariable Long enseignantId, @PathVariable Long stageId,
+                        @RequestParam(defaultValue = "etapes") String onglet,
                         Model model, RedirectAttributes ra) {
         StageResponse stage = stageService.findById(stageId);
         if (!enseignantId.equals(stage.encadrantId())) {
             ra.addFlashAttribute("erreur", "Vous n'êtes pas l'encadrant de ce stage");
-            return "redirect:/enseignant/" + enseignantId + "/etudiants";
+            return "redirect:/enseignant/" + enseignantId + "/stages";
         }
         model.addAttribute("enseignantId", enseignantId);
         model.addAttribute("stage", stage);
-        model.addAttribute("etapes", etapeService.findByStage(stageId));
+        List<EtapeResponse> etapes = etapeService.findByStage(stageId);
+        model.addAttribute("onglet", ONGLETS.contains(onglet) ? onglet : "etapes");
+        model.addAttribute("etapes", etapes);
+        model.addAttribute("etapesAValider",
+                etapes.stream().filter(e -> e.statut() == StatutEtape.SOUMISE).count());
         model.addAttribute("reunions", reunionService.findByStage(stageId));
         model.addAttribute("observations", observationService.findByStage(stageId));
         model.addAttribute("avancements", avancementService.findByStage(stageId));
@@ -112,7 +189,7 @@ public class EnseignantController {
                 ra.addFlashAttribute("erreur", e.getMessage());
             }
         }
-        return retourSuivi(enseignantId, stageId);
+        return retourSuivi(enseignantId, stageId, "reunions");
     }
 
     @PostMapping("/reunions/{id}/compte-rendu")
@@ -129,7 +206,7 @@ public class EnseignantController {
                 ra.addFlashAttribute("erreur", e.getMessage());
             }
         }
-        return retourSuivi(enseignantId, stageId);
+        return retourSuivi(enseignantId, stageId, "reunions");
     }
 
     @PostMapping("/reunions/{id}/annuler")
@@ -142,7 +219,7 @@ public class EnseignantController {
         } catch (BusinessException e) {
             ra.addFlashAttribute("erreur", e.getMessage());
         }
-        return retourSuivi(enseignantId, stageId);
+        return retourSuivi(enseignantId, stageId, "reunions");
     }
 
     /* ---------- Observations ---------- */
@@ -160,7 +237,7 @@ public class EnseignantController {
                 ra.addFlashAttribute("erreur", e.getMessage());
             }
         }
-        return retourSuivi(enseignantId, stageId);
+        return retourSuivi(enseignantId, stageId, "observations");
     }
 
     /* ---------- Étapes ---------- */
@@ -178,7 +255,7 @@ public class EnseignantController {
                 ra.addFlashAttribute("erreur", e.getMessage());
             }
         }
-        return retourSuivi(enseignantId, stageId);
+        return retourSuivi(enseignantId, stageId, "etapes");
     }
 
     @PostMapping("/etapes/{id}/validation")
@@ -195,6 +272,6 @@ public class EnseignantController {
                 ra.addFlashAttribute("erreur", e.getMessage());
             }
         }
-        return retourSuivi(enseignantId, stageId);
+        return retourSuivi(enseignantId, stageId, "etapes");
     }
 }
