@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stages suivis')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<div class="entete">
+  <div>
+    <h1><i class="bi bi-briefcase"></i> Stages suivis</h1>
+    <p class="sous-titre" th:text="${#lists.size(stages)} + ' stage(s) que vous encadrez'"></p>
+  </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: alertes}"></th:block>
+
+<div class="liste-stages">
+  <div class="carte carte-stage" th:each="s : ${stages}">
+    <div class="row g-4 align-items-center">
+      <!-- Étudiant et stage -->
+      <div class="col-lg-7">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="avatar-petit" th:text="${#strings.substring(s.etudiantNomComplet, 0, 1)}">A</span>
+          <span class="fw-semibold fs-5" th:text="${s.etudiantNomComplet}"></span>
+          <span th:replace="~{fragments/layout :: badge(${s.statut})}"></span>
+        </div>
+        <div class="sujet" th:text="${s.sujet}"></div>
+        <div class="details">
+          <span><i class="bi bi-building"></i> <span th:text="${s.entrepriseNom}"></span></span>
+          <span><i class="bi bi-calendar3"></i>
+            <span th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy')} + ' → ' + ${#temporals.format(s.dateFin, 'dd/MM/yyyy')}"></span></span>
+          <span th:if="${s.tuteurEntreprise}"><i class="bi bi-person"></i>
+            <span th:text="'Tuteur : ' + ${s.tuteurEntreprise}"></span></span>
+        </div>
+      </div>
+      <!-- Avancement et action -->
+      <div class="col-lg-5">
+        <div class="d-flex justify-content-between small mb-1">
+          <span class="text-secondary">Avancement</span>
+          <span class="fw-semibold" th:text="${s.pourcentageAvancement + ' %'}"></span>
+        </div>
+        <div class="progress mb-3"><div class="progress-bar" th:style="'width:' + ${s.pourcentageAvancement} + '%'"></div></div>
+        <a th:href="@{/enseignant/{eid}/stages/{sid}(eid=${enseignant.id}, sid=${s.id})}"
+           class="btn btn-primary w-100"><i class="bi bi-clipboard-check"></i> Suivre le stage</a>
+      </div>
+    </div>
+  </div>
+  <div class="carte vide-graphique" th:if="${#lists.isEmpty(stages)}"><i class="bi bi-inbox"></i> Aucun stage</div>
+</div>
+</body>
+</html>

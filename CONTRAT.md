@@ -7,7 +7,7 @@ puis toute modification passe par une Pull Request relue par les trois.
 
 | Rôle | Paquetages | Implémente | Utilise |
 |---|---|---|---|
-| **Eya : SSR** (`feature/ssr`) | `web.mvc`, `templates/` | contrôleurs MVC, pages Thymeleaf | interfaces `service.*`, DTO |
+| **Eya : SSR** (`feature/ssr`) | `web.mvc`, `templates/` | contrôleurs MVC, pages Thymeleaf, Spring Security du SSR | interfaces `service.*`, DTO |
 | **Firas : REST/CSR** (`feature/rest`) | `web.rest`, `static/` (ou projet front) | contrôleurs REST, `GlobalRestExceptionHandler`, front CSR | interfaces `service.*`, DTO, `ApiError` |
 | **Chaima : métier/persistance** (`feature/metier`) | `domain`, `repository`, `service.impl`, Docker | `*ServiceImpl`, tests JPA, `Dockerfile`, `docker-compose.yml` | repositories |
 
@@ -30,7 +30,7 @@ tn.iit.gestionstages
 │   └── impl/          implémentations         (Chaima)
 ├── web/mvc/           @Controller + Thymeleaf (Eya)
 ├── web/rest/          @RestController         (Firas)
-└── config/
+└── config/            SecurityConfig, DataInitializer…
 ```
 
 ## 3. Modèle de données
@@ -52,16 +52,19 @@ Cycles de vie :
 | Ressource absente | `ResourceNotFoundException` | 404 + `ApiError` | page `error/404` |
 | Règle métier violée | `BusinessException` | 409 + `ApiError` | message dans le formulaire |
 | `@Valid` échoue | `MethodArgumentNotValidException` | 400 + `ApiError.fieldErrors` | `BindingResult`, réaffichage du formulaire |
+| Accès interdit | – | 403 | page `error/403` |
 
 Codes de succès : `200` lecture/modification, `201` + en-tête `Location` création, `204` suppression.
 
 ## 5. Identification de l'acteur
 
-Il n'y a pas d'authentification dans un premier temps : l'acteur est passé explicitement.
-- REST : paramètre de requête `?enseignantId=` ou `?etudiantId=`
-- MVC : dans l'URL (`/enseignant/{enseignantId}/...`, `/etudiant/{etudiantId}/...`)
-
-Si on ajoute Spring Security plus tard, seuls les contrôleurs changent : l'id viendra de l'utilisateur connecté.
+- **MVC (SSR)** : Spring Security est en place. On se connecte sur `/login`, puis l'accès est vérifié
+  par rôle (`ADMIN`, `ENSEIGNANT`, `ETUDIANT`) et par id : un utilisateur ne peut ouvrir que
+  `/enseignant/{sonId}/...` ou `/etudiant/{sonId}/...` (protection IDOR).
+  Les comptes de démonstration sont dans `SecurityConfig` en attendant des comptes en base.
+- **REST** : pas encore d'authentification. L'acteur est passé en paramètre (`?enseignantId=` ou
+  `?etudiantId=`) jusqu'à la mise en place du JWT. La chaîne de sécurité laisse `/api/**` ouvert
+  en attendant.
 
 ## 6. API REST (Firas) : préfixe `/api`
 
@@ -141,11 +144,19 @@ JSON, dates ISO-8601 (`2027-02-01`, `2027-02-01T10:00:00`).
 ## 7. Routes SSR Thymeleaf (Eya)
 
 Formulaires en POST avec le motif **Post/Redirect/Get** (redirection + message flash après succès).
+Chaque formulaire contient le jeton CSRF (ajouté automatiquement par `th:action`).
+
+### Commun
+| GET | POST | Vue |
+|---|---|---|
+| `/login` | `/login` | `login` (connexion) |
+| `/` | | redirection vers l'accueil du rôle |
+| | `/logout` | déconnexion, retour à `/login?logout` |
 
 ### Administrateur : `/admin`
 | GET | POST | Vue |
 |---|---|---|
-| `/admin` | | `admin/tableau-de-bord` (statistiques) |
+| `/admin` | | `admin/tableau-de-bord` (statistiques et graphiques) |
 | `/admin/etudiants` | | `admin/etudiants/liste` |
 | `/admin/etudiants/nouveau` | `/admin/etudiants` | `admin/etudiants/formulaire` |
 | `/admin/etudiants/{id}/modifier` | `/admin/etudiants/{id}` | `admin/etudiants/formulaire` |
@@ -159,10 +170,14 @@ Formulaires en POST avec le motif **Post/Redirect/Get** (redirection + message f
 ### Enseignant : `/enseignant/{enseignantId}`
 | GET | POST | Vue |
 |---|---|---|
-| `/etudiants` | | `enseignant/etudiants` (étudiants affectés + prochaines réunions) |
-| `/stages/{stageId}` | | `enseignant/suivi` (étapes, réunions, observations, avancements, livrables) |
+| `/tableau-de-bord` | | `enseignant/tableau-de-bord` (graphiques, étapes à valider, prochaine réunion) |
+| `/etudiants` | | `enseignant/etudiants` (étudiants affectés) |
+| `/stages` | | `enseignant/stages` (stages encadrés) |
+| `/reunions` | | `enseignant/reunions` (prochaines réunions) |
+| `/stages/{stageId}?onglet=` | | `enseignant/suivi` (onglets : `etapes`, `reunions`, `observations`, `avancements`, `livrables`) |
 | | `/stages/{stageId}/reunions` | planifier |
 | | `/reunions/{id}/compte-rendu` | compte rendu |
+| | `/reunions/{id}/modifier` | modifier (déplacer) une réunion planifiée |
 | | `/reunions/{id}/annuler` | annuler |
 | | `/stages/{stageId}/observations` | ajouter |
 | | `/stages/{stageId}/etapes` | créer une étape |
@@ -182,6 +197,6 @@ Formulaires en POST avec le motif **Post/Redirect/Get** (redirection + message f
 - `main` : branche commune. Personne ne pousse directement dessus après le commit initial.
 - Une branche par personne : `feature/metier` (Chaima), `feature/ssr` (Eya), `feature/rest` (Firas).
 - On pousse souvent sur sa branche. On ouvre une Pull Request vers `main`, un autre membre la relit, puis on fusionne.
-- Toute PR qui touche `dto/`, `service/` ou `exception/` (le contrat) est relue **par les trois**.
+- Toute PR qui touche `dto/`, `service/`, `exception/` (le contrat) ou ce fichier est relue **par les trois**.
 - Après chaque fusion : `git switch main && git pull && git switch <ma-branche> && git merge main`.
 - Messages de commit courts : `feat(rest): endpoints des stages`, `fix(metier): transition de statut`.

@@ -17,17 +17,42 @@ les entreprises d'accueil, les enseignants encadrants et le suivi des stages
 
 ## Technologies
 
-Java 21, Spring Boot 3.4 (Web, Data JPA, Validation, Thymeleaf), H2 (développement), PostgreSQL (Docker), Lombok, Docker / Docker Compose.
+Java 23, Spring Boot 3.4 (Web, Data JPA, Validation, Thymeleaf), MySQL (XAMPP en développement, MySQL 8 sous Docker),
+H2 (tests uniquement), Lombok, JUnit 5, Docker / Docker Compose.
 
 ## Démarrage
 
+### Option 1 : en local avec XAMPP
+
+1. Démarrer **MySQL** dans XAMPP (port 3306, utilisateur `root` sans mot de passe).
+2. Lancer l'application depuis l'IDE, ou :
+   ```bash
+   mvn spring-boot:run
+   ```
+   La base `stagesdb` et ses tables sont créées automatiquement, puis remplies avec des données de démonstration.
+
+### Option 2 : avec Docker
+
 ```bash
-mvn spring-boot:run
+mvn clean package -DskipTests
+docker compose up --build
 ```
+
+Deux conteneurs démarrent : `stages-mysql` (MySQL 8, port 3307 sur le PC) et `stages-app` (port 8080).
+Arrêt : `docker compose down` (les données restent dans le volume `mysql-data`).
+
+### Accès
 
 - Application SSR : http://localhost:8080
 - API REST : http://localhost:8080/api
-- Console H2 : http://localhost:8080/h2-console (JDBC URL `jdbc:h2:mem:stagesdb`)
+
+## Tests
+
+```bash
+mvn test
+```
+
+15 tests (`@DataJpaTest`, base H2 en mémoire) : persistance des repositories et règles métier des services.
 
 ## Organisation
 

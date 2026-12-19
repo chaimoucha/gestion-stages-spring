@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Étudiant')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<div class="ariane">
+  <a th:href="@{/admin/etudiants}">Étudiants</a><i class="bi bi-chevron-right"></i>
+  <span th:text="${id == null} ? 'Nouvel étudiant' : 'Modifier'"></span>
+</div>
+<div class="entete">
+  <div>
+    <h1><i class="bi bi-person-vcard"></i>
+      <span th:text="${id == null} ? 'Nouvel étudiant' : 'Modifier un étudiant'"></span></h1>
+    <p class="sous-titre">Les champs marqués d'un <span class="requis">*</span> sont obligatoires.</p>
+  </div>
+</div>
+
+<div class="carte formulaire">
+  <form th:action="${id == null} ? @{/admin/etudiants} : @{/admin/etudiants/{i}(i=${id})}"
+        th:object="${etudiant}" method="post" novalidate>
+
+    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+      <i class="bi bi-exclamation-triangle"></i>
+      <span th:each="err : ${#fields.globalErrors()}" th:text="${err}"></span>
+    </div>
+
+    <h2 class="carte-titre mt-0"><i class="bi bi-person"></i> Identité</h2>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label" for="matricule">Matricule <span class="requis">*</span></label>
+        <input class="form-control" th:field="*{matricule}" placeholder="E001"
+               th:classappend="${#fields.hasErrors('matricule')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{matricule}"></div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="nom">Nom <span class="requis">*</span></label>
+        <input class="form-control" th:field="*{nom}"
+               th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{nom}"></div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="prenom">Prénom <span class="requis">*</span></label>
+        <input class="form-control" th:field="*{prenom}"
+               th:classappend="${#fields.hasErrors('prenom')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{prenom}"></div>
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="email">E-mail <span class="requis">*</span></label>
+        <input class="form-control" type="email" th:field="*{email}" placeholder="prenom.nom@iit.tn"
+               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{email}"></div>
+      </div>
+    </div>
+
+    <h2 class="carte-titre mt-4"><i class="bi bi-mortarboard"></i> Formation</h2>
+    <div class="row g-3">
+      <div class="col-md-8">
+        <label class="form-label" for="filiere">Filière</label>
+        <input class="form-control" th:field="*{filiere}" placeholder="Génie logiciel"
+               th:classappend="${#fields.hasErrors('filiere')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{filiere}"></div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="niveau">Niveau</label>
+        <input class="form-control" th:field="*{niveau}" placeholder="3e année"
+               th:classappend="${#fields.hasErrors('niveau')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{niveau}"></div>
+      </div>
+    </div>
+
+    <div class="pied-formulaire">
+      <a th:href="@{/admin/etudiants}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Enregistrer</button>
+    </div>
+  </form>
+</div>
+</body>
+</html>

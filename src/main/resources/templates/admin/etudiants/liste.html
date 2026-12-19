@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Étudiants')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<div class="entete">
+  <h1><i class="bi bi-people"></i> Étudiants</h1>
+  <a th:href="@{/admin/etudiants/nouveau}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> Nouvel étudiant</a>
+</div>
+
+<th:block th:replace="~{fragments/layout :: alertes}"></th:block>
+
+<table>
+  <tr><th>Matricule</th><th>Nom</th><th>Filière</th><th>Encadrant</th><th>Actions</th></tr>
+  <tr th:each="e : ${etudiants}">
+    <td th:text="${e.matricule}"></td>
+    <td th:text="${e.prenom + ' ' + e.nom}"></td>
+    <td th:text="${e.filiere}"></td>
+    <td>
+      <span th:if="${e.encadrantNomComplet}" th:text="${e.encadrantNomComplet}"></span>
+      <span th:unless="${e.encadrantNomComplet}" class="badge-statut s-EN_ATTENTE">Aucun</span>
+    </td>
+    <td>
+      <div class="actions">
+        <a th:href="@{/admin/etudiants/{id}/modifier(id=${e.id})}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-pencil"></i> Modifier</a>
+        <a th:href="@{/admin/etudiants/{id}/affecter(id=${e.id})}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-person-plus"></i> Affecter</a>
+        <form th:action="@{/admin/etudiants/{id}/supprimer(id=${e.id})}" method="post"
+              th:attr="data-confirm='Supprimer ' + ${e.prenom} + ' ' + ${e.nom} + ' ?'">
+          <button type="submit" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-trash"></i> Supprimer</button>
+        </form>
+      </div>
+    </td>
+  </tr>
+  <tr th:if="${#lists.isEmpty(etudiants)}">
+    <td colspan="5" class="text-center text-secondary py-4">
+      <i class="bi bi-inbox"></i> Aucun étudiant pour l'instant</td>
+  </tr>
+</table>
+</body>
+</html>

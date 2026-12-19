@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Entreprise')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<div class="ariane">
+  <a th:href="@{/admin/entreprises}">Entreprises</a><i class="bi bi-chevron-right"></i>
+  <span th:text="${id == null} ? 'Nouvelle entreprise' : 'Modifier'"></span>
+</div>
+<div class="entete">
+  <div>
+    <h1><i class="bi bi-building"></i>
+      <span th:text="${id == null} ? 'Nouvelle entreprise' : 'Modifier une entreprise'"></span></h1>
+    <p class="sous-titre">Les champs marqués d'un <span class="requis">*</span> sont obligatoires.</p>
+  </div>
+</div>
+
+<div class="carte formulaire">
+  <form th:action="${id == null} ? @{/admin/entreprises} : @{/admin/entreprises/{i}(i=${id})}"
+        th:object="${entreprise}" method="post" novalidate>
+
+    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+      <i class="bi bi-exclamation-triangle"></i>
+      <span th:each="err : ${#fields.globalErrors()}" th:text="${err}"></span>
+    </div>
+
+    <h2 class="carte-titre mt-0"><i class="bi bi-building"></i> Entreprise</h2>
+    <div class="row g-3">
+      <div class="col-md-7">
+        <label class="form-label" for="nom">Nom <span class="requis">*</span></label>
+        <input class="form-control" th:field="*{nom}"
+               th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{nom}"></div>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label" for="secteur">Secteur</label>
+        <input class="form-control" th:field="*{secteur}" placeholder="Logiciel, Télécoms…"
+               th:classappend="${#fields.hasErrors('secteur')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{secteur}"></div>
+      </div>
+    </div>
+
+    <h2 class="carte-titre mt-4"><i class="bi bi-geo-alt"></i> Coordonnées</h2>
+    <div class="row g-3">
+      <div class="col-md-8">
+        <label class="form-label" for="adresse">Adresse</label>
+        <input class="form-control" th:field="*{adresse}"
+               th:classappend="${#fields.hasErrors('adresse')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{adresse}"></div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="ville">Ville</label>
+        <input class="form-control" th:field="*{ville}"
+               th:classappend="${#fields.hasErrors('ville')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{ville}"></div>
+      </div>
+      <div class="col-md-7">
+        <label class="form-label" for="email">E-mail</label>
+        <input class="form-control" type="email" th:field="*{email}" placeholder="contact@entreprise.tn"
+               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{email}"></div>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label" for="telephone">Téléphone</label>
+        <input class="form-control" th:field="*{telephone}" placeholder="71 000 000"
+               th:classappend="${#fields.hasErrors('telephone')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{telephone}"></div>
+      </div>
+    </div>
+
+    <div class="pied-formulaire">
+      <a th:href="@{/admin/entreprises}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Enregistrer</button>
+    </div>
+  </form>
+</div>
+</body>
+</html>
