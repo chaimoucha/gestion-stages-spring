@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mes étudiants')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<div class="entete">
+  <div>
+    <h1><i class="bi bi-people"></i> Mes étudiants</h1>
+    <p class="sous-titre" th:text="${#lists.size(etudiants)} + ' étudiant(s) dont vous êtes l\'encadrant'"></p>
+  </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: alertes}"></th:block>
+
+<div class="carte">
+<table>
+  <tr><th>Matricule</th><th>Nom</th><th>E-mail</th><th>Filière</th><th>Stage</th><th></th></tr>
+  <tr th:each="e : ${etudiants}">
+    <td th:text="${e.matricule}"></td>
+    <td class="fw-medium" th:text="${e.prenom + ' ' + e.nom}"></td>
+    <td th:text="${e.email}"></td>
+    <td th:text="${e.filiere} ?: '-'"></td>
+    <td>
+      <span th:if="${e.stageId}" class="badge-statut s-EN_COURS">Oui</span>
+      <span th:unless="${e.stageId}" class="badge-statut s-TERMINE">Pas encore</span>
+    </td>
+    <td>
+      <a th:if="${e.stageId}" th:href="@{/enseignant/{eid}/stages/{sid}(eid=${enseignant.id}, sid=${e.stageId})}"
+         class="btn btn-sm btn-primary"><i class="bi bi-clipboard-check"></i> Suivre</a>
+    </td>
+  </tr>
+  <tr th:if="${#lists.isEmpty(etudiants)}"><td colspan="6" class="vide"><i class="bi bi-inbox"></i> Aucun étudiant affecté</td></tr>
+</table>
+</div>
+</body>
+</html>

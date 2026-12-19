@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(titre)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${titre} + ' - Gestion des stages'">Titre</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+        crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet"
+        integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ"
+        crossorigin="anonymous">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+          crossorigin="anonymous"></script>
+  <script defer th:src="@{/js/app.js}"></script>
+</head>
+
+<body>
+
+<!-- Badge coloré pour un statut (stage, étape, réunion, observation) -->
+<span th:fragment="badge(statut)" class="badge-statut"
+      th:classappend="'s-' + ${statut}" th:switch="${statut.name()}">
+  <th:block th:case="'EN_ATTENTE'">En attente</th:block>
+  <th:block th:case="'EN_COURS'">En cours</th:block>
+  <th:block th:case="'TERMINE'">Terminé</th:block>
+  <th:block th:case="'VALIDE'">Validé</th:block>
+  <th:block th:case="'ANNULE'">Annulé</th:block>
+  <th:block th:case="'A_FAIRE'">À faire</th:block>
+  <th:block th:case="'SOUMISE'">Soumise</th:block>
+  <th:block th:case="'VALIDEE'">Validée</th:block>
+  <th:block th:case="'REJETEE'">Rejetée</th:block>
+  <th:block th:case="'PLANIFIEE'">Planifiée</th:block>
+  <th:block th:case="'EFFECTUEE'">Effectuée</th:block>
+  <th:block th:case="'ANNULEE'">Annulée</th:block>
+  <th:block th:case="'OBSERVATION'">Observation</th:block>
+  <th:block th:case="'RECOMMANDATION'">Recommandation</th:block>
+  <th:block th:case="*" th:text="${statut}"></th:block>
+</span>
+
+<!-- Messages de succès et d'erreur -->
+<th:block th:fragment="alertes">
+  <div th:if="${message}" class="alert alert-success alert-dismissible fade show">
+    <i class="bi bi-check-circle"></i> <span th:text="${message}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+  </div>
+  <div th:if="${erreur}" class="alert alert-danger alert-dismissible fade show">
+    <i class="bi bi-exclamation-triangle"></i> <span th:text="${erreur}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+  </div>
+</th:block>
+
+<!-- Menu latéral : chaque rôle ne voit que ses liens -->
+<nav th:fragment="menu" class="sidebar">
+  <a class="brand" th:href="@{/}"><i class="bi bi-mortarboard-fill"></i> Gestion des stages</a>
+
+  <th:block sec:authorize="hasRole('ADMIN')">
+    <div class="section">Administration</div>
+    <a class="lien" th:href="@{/admin}" data-prefix="/admin" data-exact="true">
+      <i class="bi bi-speedometer2"></i> Tableau de bord</a>
+    <a class="lien" th:href="@{/admin/etudiants}" data-prefix="/admin/etudiants">
+      <i class="bi bi-people"></i> Étudiants</a>
+    <a class="lien" th:href="@{/admin/enseignants}" data-prefix="/admin/enseignants">
+      <i class="bi bi-person-badge"></i> Enseignants</a>
+    <a class="lien" th:href="@{/admin/entreprises}" data-prefix="/admin/entreprises">
+      <i class="bi bi-building"></i> Entreprises</a>
+    <a class="lien" th:href="@{/admin/stages}" data-prefix="/admin/stages">
+      <i class="bi bi-briefcase"></i> Stages</a>
+  </th:block>
+
+  <th:block sec:authorize="hasRole('ENSEIGNANT')"
+            th:with="eid=${@utilisateurConnecte.idEnseignant(#authentication.name)}">
+    <div class="section">Enseignant</div>
+    <a class="lien" th:href="@{/enseignant/{id}/tableau-de-bord(id=${eid})}"
+       th:attr="data-prefix='/enseignant/' + ${eid} + '/tableau-de-bord'">
+      <i class="bi bi-speedometer2"></i> Tableau de bord</a>
+    <a class="lien" th:href="@{/enseignant/{id}/etudiants(id=${eid})}"
+       th:attr="data-prefix='/enseignant/' + ${eid} + '/etudiants'">
+      <i class="bi bi-people"></i> Mes étudiants</a>
+    <a class="lien" th:href="@{/enseignant/{id}/stages(id=${eid})}"
+       th:attr="data-prefix='/enseignant/' + ${eid} + '/stages'">
+      <i class="bi bi-briefcase"></i> Stages suivis</a>
+    <a class="lien" th:href="@{/enseignant/{id}/reunions(id=${eid})}"
+       th:attr="data-prefix='/enseignant/' + ${eid} + '/reunions'">
+      <i class="bi bi-calendar-event"></i> Prochaines réunions</a>
+  </th:block>
+
+  <th:block sec:authorize="hasRole('ETUDIANT')"
+            th:with="sid=${@utilisateurConnecte.idEtudiant(#authentication.name)}">
+    <div class="section">Étudiant</div>
+    <a class="lien" th:href="@{/etudiant/{id}/stage(id=${sid})}"
+       th:attr="data-prefix='/etudiant/' + ${sid} + '/stage'">
+      <i class="bi bi-journal-text"></i> Mon stage</a>
+    <a class="lien" th:href="@{/etudiant/{id}/avancements(id=${sid})}"
+       th:attr="data-prefix='/etudiant/' + ${sid} + '/avancements'">
+      <i class="bi bi-graph-up"></i> Mes avancements</a>
+    <a class="lien" th:href="@{/etudiant/{id}/livrables(id=${sid})}"
+       th:attr="data-prefix='/etudiant/' + ${sid} + '/livrables'">
+      <i class="bi bi-folder2-open"></i> Mes livrables</a>
+  </th:block>
+
+  <!-- Barre du haut : utilisateur connecté et déconnexion -->
+  <div class="barre-haut" sec:authorize="isAuthenticated()">
+    <div class="profil">
+      <span class="avatar" th:text="${@utilisateurConnecte.initiales(#authentication)}">AD</span>
+      <span class="identite">
+        <span class="nom" th:text="${@utilisateurConnecte.nomAffiche(#authentication)}">Nom</span>
+        <span class="role" th:text="${@utilisateurConnecte.roleAffiche(#authentication)}">Rôle</span>
+      </span>
+    </div>
+    <form th:action="@{/logout}" method="post" class="m-0">
+      <button type="submit" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-box-arrow-right"></i> Déconnexion</button>
+    </form>
+  </div>
+</nav>
+
+</body>
+</html>
