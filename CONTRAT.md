@@ -62,9 +62,12 @@ Codes de succès : `200` lecture/modification, `201` + en-tête `Location` créa
   par rôle (`ADMIN`, `ENSEIGNANT`, `ETUDIANT`) et par id : un utilisateur ne peut ouvrir que
   `/enseignant/{sonId}/...` ou `/etudiant/{sonId}/...` (protection IDOR).
   Les comptes de démonstration sont dans `SecurityConfig` en attendant des comptes en base.
-- **REST** : pas encore d'authentification. L'acteur est passé en paramètre (`?enseignantId=` ou
-  `?etudiantId=`) jusqu'à la mise en place du JWT. La chaîne de sécurité laisse `/api/**` ouvert
-  en attendant.
+- **REST** : connexion obligatoire (`401` sinon), avec la session du site (CSR) ou HTTP Basic (Postman).
+  Les droits sont vérifiés par `config/AccesApi` (`403` sinon) : un étudiant n'accède qu'à son stage,
+  un enseignant qu'aux stages qu'il encadre, l'administrateur gère étudiants, enseignants, entreprises
+  et stages et peut tout lire. L'acteur reste passé en paramètre (`?enseignantId=` ou `?etudiantId=`)
+  et doit correspondre au compte connecté. Avec la session, les requêtes autres que `GET` doivent
+  renvoyer le cookie `XSRF-TOKEN` dans l'en-tête `X-XSRF-TOKEN` (protection CSRF).
 
 ## 6. API REST (Firas) : préfixe `/api`
 

@@ -3,6 +3,8 @@ package tn.iit.gestionstages.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -12,20 +14,50 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-    /** API REST : TEMPORAIREMENT ouverte. Firas la protégera avec JWT. */
+    /**
+     * API REST : connexion obligatoire (session du site, ou HTTP Basic pour Postman),
+     * droits verifies par AccesApi, et jeton CSRF pour les requetes venant du navigateur.
+     */
     @Bean
     @Order(1)
-    SecurityFilterChain api(HttpSecurity http) throws Exception {
+    SecurityFilterChain api(HttpSecurity http, AccesApi acces, JournalSecurite journal) throws Exception {
+        // Le jeton est donne au JavaScript dans le cookie XSRF-TOKEN et renvoye dans l'en-tete X-XSRF-TOKEN
+        CsrfTokenRequestAttributeHandler jeton = new CsrfTokenRequestAttributeHandler();
+        jeton.setCsrfRequestAttributeName(null); // cookie ecrit des la premiere requete
+
+        AuthenticationEntryPoint nonConnecte = new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED);
+
         http.securityMatcher("/api/**")
-            .authorizeHttpRequests(a -> a.anyRequest().permitAll())
-            .csrf(c -> c.disable());
+            .authorizeHttpRequests(a -> a.anyRequest().access((auth, ctx) ->
+                    new AuthorizationDecision(acces.autorise(auth.get(), ctx.getRequest()))))
+            .httpBasic(b -> b.authenticationEntryPoint(nonConnecte))
+            .csrf(c -> c
+                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                .csrfTokenRequestHandler(jeton)
+                // un site tiers ne peut pas ajouter cet en-tete : pas de CSRF possible
+                .ignoringRequestMatchers(r -> {
+                    String autorisation = r.getHeader(HttpHeaders.AUTHORIZATION);
+                    return autorisation != null && autorisation.startsWith("Basic ");
+                }))
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint(nonConnecte)
+                .accessDeniedHandler((req, res, ex) -> {
+                    journal.accesRefuse(req);
+                    res.setStatus(HttpStatus.FORBIDDEN.value());
+                    res.setContentType("application/json;charset=UTF-8");
+                    res.getWriter().write("{\"status\":403,\"message\":\"Accès interdit\"}");
+                }));
         return http.build();
     }
 

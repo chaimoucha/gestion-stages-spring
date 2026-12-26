@@ -8,6 +8,11 @@ async function api(methode, url, corps) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(corps);
   }
+  // Protection CSRF : on renvoie le jeton recu dans le cookie XSRF-TOKEN
+  const jeton = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/);
+  if (methode !== "GET" && jeton) {
+    options.headers["X-XSRF-TOKEN"] = decodeURIComponent(jeton[1]);
+  }
   const reponse = await fetch(url, options);
   if (reponse.status === 401) {
     window.location.href = "/login";
