@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Espace CSR - Gestion des stages</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+        crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet"
+        integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ"
+        crossorigin="anonymous">
+  <link rel="stylesheet" href="/css/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"
+          integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG"
+          crossorigin="anonymous"></script>
+  <script defer src="api.js"></script>
+  <script defer src="etudiant.js"></script>
+  <script defer src="enseignant.js"></script>
+  <script defer src="admin.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<nav class="sidebar">
+  <a class="brand" href="#"><i class="bi bi-mortarboard-fill"></i> Gestion des stages</a>
+  <div id="menu"></div>
+  <div class="barre-haut">
+    <div class="profil">
+      <span class="avatar" id="initiales"></span>
+      <span class="identite">
+        <span class="nom" id="nom"></span>
+        <span class="role" id="role"></span>
+      </span>
+    </div>
+    <form class="m-0" id="deconnexion" method="post" action="/logout">
+      <button type="submit" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-box-arrow-right"></i> Déconnexion</button>
+    </form>
+  </div>
+</nav>
+<main id="vue"></main>
+</body>
+</html>
