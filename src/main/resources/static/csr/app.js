@@ -30,7 +30,8 @@ async function contenuEtudiant(moi, page) {
 
 const ESPACES = {
   ETUDIANT: { titre: "Étudiant", pages: PAGES_ETUDIANT, contenu: contenuEtudiant },
-  ENSEIGNANT: { titre: "Enseignant", pages: PAGES_ENSEIGNANT, contenu: (moi, page, args) => page.vue(moi, args) }
+  ENSEIGNANT: { titre: "Enseignant", pages: PAGES_ENSEIGNANT, contenu: (moi, page, args) => page.vue(moi, args) },
+  ADMIN: { titre: "Administration", pages: PAGES_ADMIN, contenu: (moi, page, args) => page.vue(moi, args) }
 };
 
 let dessines = []; // graphiques Chart.js de la vue affichee
@@ -68,6 +69,10 @@ async function afficher() {
     zone.replaceChildren(...contenu);
     zone.querySelector(".entete").after(zoneMessage); // messages sous l'en-tete
     dessines = graphiques.flatMap(dessiner => dessiner());
+    if (messageSuivant) {
+      message(messageSuivant);
+      messageSuivant = "";
+    }
   } catch (erreur) {
     zone.replaceChildren(zoneMessage);
     message(erreur.message, "danger");
