@@ -73,6 +73,11 @@ Codes de succès : `200` lecture/modification, `201` + en-tête `Location` créa
 
 JSON, dates ISO-8601 (`2027-02-01`, `2027-02-01T10:00:00`).
 
+### Compte connecté (`UtilisateurConnecte`)
+| Méthode | URL | Corps | Réponse |
+|---|---|---|---|
+| GET | `/api/moi` | | `MoiResponse` (rôle et id du compte connecté, utilisé par les pages CSR) |
+
 ### Étudiants (`EtudiantService`)
 | Méthode | URL | Corps | Réponse |
 |---|---|---|---|
