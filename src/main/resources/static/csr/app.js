@@ -21,6 +21,20 @@ document.getElementById("deconnexion").addEventListener("submit", async evenemen
   formulaire.submit();
 });
 
+/* Vue d'un etudiant : toutes ses pages ont besoin de son stage. */
+async function contenuEtudiant(moi, page) {
+  const stage = await chargerStage(moi);
+  return stage ? page.vue(moi, stage)
+    : [entete("journal-text", "Bonjour " + moi.prenom, "Suivez l'avancement de votre stage"), sansStage()];
+}
+
+const ESPACES = {
+  ETUDIANT: { titre: "Étudiant", pages: PAGES_ETUDIANT, contenu: contenuEtudiant },
+  ENSEIGNANT: { titre: "Enseignant", pages: PAGES_ENSEIGNANT, contenu: (moi, page, args) => page.vue(moi, args) }
+};
+
+let dessines = []; // graphiques Chart.js de la vue affichee
+
 async function afficher() {
   const zone = document.getElementById("vue");
   message("");
@@ -31,24 +45,31 @@ async function afficher() {
     document.getElementById("initiales").textContent =
       moi.nomComplet.split(/\s+/).slice(0, 2).map(mot => mot.charAt(0).toUpperCase()).join("");
 
-    if (moi.role !== "ETUDIANT") {
+    const espace = ESPACES[moi.role];
+    if (!espace) {
       zone.replaceChildren(carte("Bientôt disponible", "tools",
         el("p", null, "Cet espace n'est pas encore réalisé en CSR.")));
       return;
     }
 
-    const page = PAGES_ETUDIANT.find(p => "#" + p.cle === location.hash) || PAGES_ETUDIANT[0];
+    // Adresse : #page/argument1/argument2
+    const [cle, ...args] = location.hash.slice(1).split("/");
+    const page = espace.pages.find(p => p.cle === cle) || espace.pages[0];
     document.getElementById("menu").replaceChildren(
-      el("div", { class: "section" }, "Étudiant"),
-      ...PAGES_ETUDIANT.map(p => el("a", { class: "lien" + (p === page ? " active" : ""), href: "#" + p.cle },
-        icone(p.icone), " " + p.titre)));
+      el("div", { class: "section" }, espace.titre),
+      ...espace.pages.filter(p => !p.cache).map(p =>
+        el("a", { class: "lien" + (p.cle === (page.menu || page.cle) ? " active" : ""), href: "#" + p.cle },
+          icone(p.icone), " " + p.titre)));
 
-    const stage = await chargerStage(moi);
-    const contenu = stage ? await page.vue(moi, stage) : [entete("journal-text", "Bonjour " + moi.prenom, "Suivez l'avancement de votre stage"), sansStage()];
+    graphiques = [];
+    const contenu = await espace.contenu(moi, page, args);
     document.title = page.titre + " - Gestion des stages";
-    // contenu[0] est l'en-tete : les messages viennent juste en dessous
-    zone.replaceChildren(contenu[0], zoneMessage, ...contenu.slice(1));
+    dessines.forEach(g => g.destroy());
+    zone.replaceChildren(...contenu);
+    zone.querySelector(".entete").after(zoneMessage); // messages sous l'en-tete
+    dessines = graphiques.flatMap(dessiner => dessiner());
   } catch (erreur) {
+    zone.replaceChildren(zoneMessage);
     message(erreur.message, "danger");
   }
 }

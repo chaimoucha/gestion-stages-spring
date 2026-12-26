@@ -52,6 +52,7 @@ function icone(nom) {
 const LIBELLES = {
   EN_ATTENTE: "En attente", EN_COURS: "En cours", TERMINE: "Terminé", VALIDE: "Validé", ANNULE: "Annulé",
   A_FAIRE: "À faire", SOUMISE: "Soumise", VALIDEE: "Validée", REJETEE: "Rejetée",
+  PLANIFIEE: "Planifiée", EFFECTUEE: "Effectuée", ANNULEE: "Annulée",
   OBSERVATION: "Observation", RECOMMANDATION: "Recommandation"
 };
 
