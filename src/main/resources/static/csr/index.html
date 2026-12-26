@@ -19,18 +19,20 @@
 <nav class="sidebar">
   <a class="brand" href="#"><i class="bi bi-mortarboard-fill"></i> Gestion des stages</a>
   <div id="menu"></div>
-  <div class="section">Autre interface</div>
-  <a class="lien" href="/"><i class="bi bi-arrow-left-right"></i> Version SSR / déconnexion</a>
   <div class="barre-haut">
     <div class="profil">
+      <span class="avatar" id="initiales"></span>
       <span class="identite">
         <span class="nom" id="nom"></span>
         <span class="role" id="role"></span>
       </span>
     </div>
+    <form class="m-0" id="deconnexion" method="post" action="/logout">
+      <button type="submit" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-box-arrow-right"></i> Déconnexion</button>
+    </form>
   </div>
 </nav>
-<div id="message"></div>
 <main id="vue"></main>
 </body>
 </html>

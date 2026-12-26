@@ -74,10 +74,29 @@ function tableau(colonnes, lignes, texteVide) {
     el("thead", null, el("tr", null, colonnes.map(c => el("th", null, c)))),
     el("tbody", null, lignes.length
       ? lignes.map(cellules => el("tr", null, cellules.map(c => el("td", null, c))))
-      : el("tr", null, el("td", { colspan: colonnes.length, class: "vide" }, texteVide))));
+      : el("tr", null, el("td", { colspan: colonnes.length, class: "vide" }, icone("inbox"), " " + texteVide))));
 }
 
+/* En-tete de page : icone, titre, sous-titre et element a droite (badge). */
+function entete(nomIcone, titre, sousTitre, droite) {
+  return el("div", { class: "entete" },
+    el("div", null,
+      el("h1", null, icone(nomIcone), el("span", null, titre)),
+      el("p", { class: "sous-titre" }, sousTitre)),
+    droite);
+}
+
+/* Zone des messages : placee sous l'en-tete, comme dans les pages SSR. */
+const zoneMessage = document.createElement("div");
+
 function message(texte, type) {
-  const zone = document.getElementById("message");
-  zone.replaceChildren(texte ? el("div", { class: "alert alert-" + (type || "success") }, texte) : "");
+  if (!texte) {
+    zoneMessage.replaceChildren();
+    return;
+  }
+  const alerte = el("div", { class: "alert alert-dismissible alert-" + (type || "success") },
+    icone(type === "danger" ? "exclamation-triangle" : "check-circle"), " " + texte,
+    el("button", { type: "button", class: "btn-close", "aria-label": "Fermer",
+      onclick: () => alerte.remove() }));
+  zoneMessage.replaceChildren(alerte);
 }

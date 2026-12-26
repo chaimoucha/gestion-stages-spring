@@ -4,6 +4,7 @@
 
 async function chargerStage(moi) {
   const etudiant = await api("GET", "/api/etudiants/" + moi.id);
+  moi.prenom = etudiant.prenom;
   return etudiant.stageId ? api("GET", "/api/stages/" + etudiant.stageId) : null;
 }
 
@@ -44,19 +45,22 @@ async function vueStage(moi, stage) {
     }, icone("send"), " Soumettre");
 
   return [
+    entete("journal-text", "Bonjour " + moi.prenom, "Suivez l'avancement de votre stage", badge(stage.statut)),
     carte(stage.sujet, "briefcase",
       el("div", { class: "infos" },
-        info("Statut", badge(stage.statut)),
         info("Entreprise", stage.entrepriseNom),
         info("Tuteur", stage.tuteurEntreprise || "-"),
         info("Encadrant", stage.encadrantNomComplet || "Pas encore affecté"),
-        info("Période", date(stage.dateDebut) + " → " + date(stage.dateFin)),
-        info("Avancement", stage.pourcentageAvancement + " %")),
-      el("div", { class: "progress mt-3" },
-        el("div", { class: "progress-bar", style: "width:" + stage.pourcentageAvancement + "%" }))),
+        info("Période", date(stage.dateDebut) + " → " + date(stage.dateFin))),
+      el("div", { class: "mt-3" },
+        el("div", { class: "d-flex justify-content-between small mb-1" },
+          el("span", { class: "text-secondary" }, "Avancement"),
+          el("span", { class: "fw-semibold" }, stage.pourcentageAvancement + " %")),
+        el("div", { class: "progress" },
+          el("div", { class: "progress-bar", style: "width:" + stage.pourcentageAvancement + "%" })))),
     carte("Mes étapes", "list-check",
-      tableau(["Ordre", "Titre", "Échéance", "Statut", "Commentaire", "Action"],
-        etapes.map(e => [e.ordre, e.titre, date(e.dateEcheance), badge(e.statut),
+      tableau(["Ordre", "Titre", "Échéance", "Statut", "Commentaire de l'encadrant", "Action"],
+        etapes.map(e => [e.ordre, el("span", { class: "fw-medium" }, e.titre), date(e.dateEcheance), badge(e.statut),
           e.commentaireValidation || "-", soumettre(e)]),
         "Aucune étape")),
     carte("Observations de mon encadrant", "chat-left-text",
@@ -87,21 +91,30 @@ async function vueAvancements(moi, stage) {
         etapeId: etape.value ? Number(etape.value) : null
       }), "Avancement enregistré.");
     } },
-    champ("Travaux réalisés", description),
+    champ("Description", description),
     champ("Pourcentage", pourcentage),
     champ("Étape concernée", etape),
     el("div", { class: "pied-formulaire" },
-      el("button", { type: "submit", class: "btn btn-primary" }, "Déclarer")));
+      el("button", { type: "submit", class: "btn btn-primary" }, icone("send"), " Déclarer")));
 
   return [
-    stage.statut === "EN_COURS"
-      ? carte("Déclarer mon avancement", "graph-up", formulaire)
-      : el("div", { class: "alert alert-secondary" }, "La déclaration est possible seulement quand le stage est en cours."),
-    carte("Historique", "clock-history",
-      tableau(["Date", "Avancement", "Étape", "Description"],
-        avancements.map(a => [date(a.dateDeclaration), a.pourcentage + " %", a.etapeTitre || "-", a.description]),
-        "Aucune déclaration"))
+    entete("graph-up", "Mes avancements", stage.sujet),
+    deuxColonnes(
+      stage.statut === "EN_COURS"
+        ? carte("Déclarer un avancement", "plus-circle", formulaire)
+        : el("div", { class: "alert alert-secondary" }, "La déclaration est possible seulement quand le stage est en cours."),
+      carte("Historique", "clock-history",
+        tableau(["Date", "Description", "%", "Étape"],
+          avancements.map(a => [date(a.dateDeclaration), a.description,
+            el("span", { class: "badge-statut s-EN_COURS" }, a.pourcentage + " %"), a.etapeTitre || "-"]),
+          "Aucun avancement")))
   ];
+}
+
+function deuxColonnes(gauche, droite) {
+  return el("div", { class: "row g-4" },
+    el("div", { class: "col-lg-5" }, gauche),
+    el("div", { class: "col-lg-7" }, droite));
 }
 
 function champ(libelle, controle) {
@@ -133,31 +146,38 @@ async function vueLivrables(moi, stage) {
     el("div", { class: "pied-formulaire" }, bouton));
 
   const actions = l => el("div", { class: "actions" },
-    el("button", { type: "button", class: "btn btn-sm btn-outline-primary", onclick: () => {
+    // Seuls les liens http(s) sont cliquables
+    /^https?:\/\//i.test(l.lien)
+      ? el("a", { href: l.lien, target: "_blank", rel: "noopener noreferrer", class: "btn btn-sm btn-outline-primary" },
+          icone("box-arrow-up-right"), " Ouvrir")
+      : el("span", { class: "small text-danger" }, icone("shield-exclamation"), " Lien non sûr"),
+    el("button", { type: "button", class: "btn btn-sm btn-outline-primary", title: "Modifier", onclick: () => {
       modifie = l.id;
       titre.value = l.titre;
       lien.value = l.lien;
       description.value = l.description || "";
       bouton.textContent = "Enregistrer la modification";
       titre.focus();
-    } }, icone("pencil"), " Modifier"),
-    el("button", { type: "button", class: "btn btn-sm btn-outline-danger", onclick: () => {
+    } }, icone("pencil")),
+    el("button", { type: "button", class: "btn btn-sm btn-outline-danger", title: "Supprimer", onclick: () => {
       if (confirm("Supprimer le livrable « " + l.titre + " » ?")) {
         agir(() => api("DELETE", "/api/livrables/" + l.id + "?etudiantId=" + moi.id), "Livrable supprimé.");
       }
-    } }, icone("trash"), " Supprimer"));
+    } }, icone("trash")));
 
-  // Seuls les liens http(s) sont cliquables
-  const adresse = l => /^https?:\/\//i.test(l.lien)
-    ? el("a", { href: l.lien, target: "_blank", rel: "noopener noreferrer" }, "Ouvrir")
-    : l.lien;
+  const depot = carte("Déposer un livrable", "cloud-upload", formulaire);
+  depot.classList.add("formulaire");
 
   return [
-    carte("Mes livrables", "folder2-open",
-      tableau(["Date", "Titre", "Description", "Lien", "Actions"],
-        livrables.map(l => [date(l.dateDepot), l.titre, l.description || "-", adresse(l), actions(l)]),
-        "Aucun livrable")),
-    carte("Déposer ou modifier un livrable", "upload", formulaire)
+    entete("folder2-open", "Mes livrables", stage.sujet),
+    deuxColonnes(depot,
+      carte("Livrables déposés", "folder2",
+        tableau(["Date", "Titre", "Actions"],
+          livrables.map(l => [date(l.dateDepot) + " " + l.dateDepot.slice(11, 16),
+            el("div", null, el("div", { class: "fw-medium" }, l.titre),
+              el("div", { class: "small text-secondary" }, l.description || "")),
+            actions(l)]),
+          "Aucun livrable")))
   ];
 }
 
