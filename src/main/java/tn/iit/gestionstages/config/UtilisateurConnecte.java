@@ -1,5 +1,6 @@
 package tn.iit.gestionstages.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +15,10 @@ import tn.iit.gestionstages.service.EtudiantService;
  */
 @Component("utilisateurConnecte")
 public class UtilisateurConnecte {
+
+    /** Accueil unique du conteneur REST/CSR (voir application-rest.properties) ; vide sinon. */
+    @Value("${app.accueil:}")
+    private String accueilUnique = "";
 
     private final EtudiantService etudiantService;
     private final EnseignantService enseignantService;
@@ -54,6 +59,9 @@ public class UtilisateurConnecte {
 
     /** Page d'accueil selon le rôle. */
     public String accueilPour(Authentication auth) {
+        if (auth != null && !accueilUnique.isEmpty()) {
+            return accueilUnique;
+        }
         if (aLeRole(auth, "ROLE_ADMIN")) {
             return "/admin";
         }

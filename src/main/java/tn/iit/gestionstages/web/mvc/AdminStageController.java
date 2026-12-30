@@ -1,5 +1,6 @@
 package tn.iit.gestionstages.web.mvc;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -16,6 +17,7 @@ import tn.iit.gestionstages.service.EtudiantService;
 import tn.iit.gestionstages.service.StageService;
 
 @Controller
+@Profile("!rest") // absent du conteneur REST/CSR
 @RequestMapping("/admin/stages")
 public class AdminStageController {
 

@@ -2,6 +2,7 @@ package tn.iit.gestionstages.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,7 @@ public class SecurityConfig {
      * droits verifies par AccesApi, et jeton CSRF pour les requetes venant du navigateur.
      */
     @Bean
+    @Profile("!ssr") // absent du conteneur SSR
     @Order(1)
     SecurityFilterChain api(HttpSecurity http, AccesApi acces, JournalSecurite journal) throws Exception {
         // Le jeton est donne au JavaScript dans le cookie XSRF-TOKEN et renvoye dans l'en-tete X-XSRF-TOKEN
@@ -61,7 +63,20 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /** Pages SSR (Eya). */
+    /** Conteneur SSR : l'API et les pages CSR sont dans l'autre conteneur, donc 404 ici. */
+    @Bean
+    @Profile("ssr")
+    @Order(1)
+    SecurityFilterChain sansRest(HttpSecurity http) throws Exception {
+        http.securityMatcher("/api/**", "/csr/**")
+            .authorizeHttpRequests(a -> a.anyRequest().denyAll())
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint((req, res, ex) -> res.sendError(HttpStatus.NOT_FOUND.value()))
+                .accessDeniedHandler((req, res, ex) -> res.sendError(HttpStatus.NOT_FOUND.value())));
+        return http.build();
+    }
+
+    /** Pages du site : SSR (Eya), et page de connexion des deux conteneurs. */
     @Bean
     @Order(2)
     SecurityFilterChain web(HttpSecurity http, UtilisateurConnecte utilisateur,

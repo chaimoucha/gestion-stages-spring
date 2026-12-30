@@ -1,5 +1,6 @@
 package tn.iit.gestionstages.web.rest;
 
+import org.springframework.context.annotation.Profile;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +20,7 @@ import java.util.List;
  * Regle d'or : on ne depend que des interfaces service.*, des DTO et des enums.
  */
 @RestController
+@Profile("!ssr") // absent du conteneur SSR
 @RequestMapping("/api/stages")
 public class StageRestController {
 

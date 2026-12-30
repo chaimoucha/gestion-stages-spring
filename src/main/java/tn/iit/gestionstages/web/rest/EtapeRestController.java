@@ -1,5 +1,6 @@
 package tn.iit.gestionstages.web.rest;
 
+import org.springframework.context.annotation.Profile;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +20,7 @@ import java.util.List;
  * L'acteur est passe en parametre (etudiantId / enseignantId), voir CONTRAT.md section 5.
  */
 @RestController
+@Profile("!ssr") // absent du conteneur SSR
 @RequestMapping("/api")
 public class EtapeRestController {
 

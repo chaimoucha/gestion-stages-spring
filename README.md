@@ -63,10 +63,18 @@ La base `stagesdb` et ses tables sont créées automatiquement, puis remplies av
 
 ```bash
 mvn clean package -DskipTests
-docker compose up --build
+docker compose up --build --remove-orphans
 ```
 
-Deux conteneurs démarrent : `stages-mysql` (MySQL 8, port 3307 sur le PC) et `stages-app` (port 8080).
+Trois conteneurs démarrent :
+
+| Conteneur | Contenu | Port sur le PC |
+|---|---|---|
+| `stages-mysql` | Base MySQL 8 | 3307 |
+| `stages-ssr` | Pages Thymeleaf (profil `ssr`) | 8080 |
+| `stages-rest` | API REST et client CSR (profil `rest`) | 8081 |
+
+Les deux conteneurs Spring utilisent le même code et la même base. Le profil Spring choisit la partie démarrée.
 
 | Commande | Effet |
 |---|---|
@@ -77,11 +85,13 @@ Une seule des deux options peut tourner à la fois, car elles utilisent toutes l
 
 ## Accès
 
-| Interface | Adresse |
-|---|---|
-| Application SSR | http://localhost:8080 |
-| Client CSR | http://localhost:8080/csr/index.html |
-| API REST | http://localhost:8080/api |
+| Interface | Avec Docker | En local avec XAMPP |
+|---|---|---|
+| Application SSR | http://localhost:8080 | http://localhost:8080 |
+| Client CSR | http://localhost:8081/csr/index.html | http://localhost:8080/csr/index.html |
+| API REST | http://localhost:8081/api | http://localhost:8080/api |
+
+Avec Docker, chaque partie a sa propre connexion : il faut se connecter une fois sur 8080 et une fois sur 8081.
 
 ### Comptes de démonstration
 
@@ -101,7 +111,7 @@ L'API demande une connexion. Dans Postman : **Authorization > Basic Auth**, avec
 En ligne de commande :
 
 ```bash
-curl -u 'admin@iit.tn:Admin123!' http://localhost:8080/api/etudiants
+curl -u 'admin@iit.tn:Admin123!' http://localhost:8081/api/etudiants
 ```
 
 | Code | Signification |
@@ -130,7 +140,7 @@ Les mesures suivent l'OWASP Top 10:2025 :
 mvn test
 ```
 
-**105 tests** automatiques, sur une base H2 en mémoire (ni MySQL ni Docker nécessaires) :
+**109 tests** automatiques, sur une base H2 en mémoire (ni MySQL ni Docker nécessaires) :
 
 | Niveau | Tests | Ce qui est vérifié |
 |---|---|---|
@@ -138,6 +148,7 @@ mvn test
 | Métier | 9 | Un seul stage par étudiant, dates, transitions de statut, encadrant |
 | API REST | 83 | Codes HTTP, JSON, validation, erreurs |
 | Sécurité de l'API | 7 | Codes 401 et 403, droits par rôle, jeton CSRF |
+| Séparation SSR et REST | 4 | Chaque conteneur ne répond que pour sa partie |
 
 ## Organisation du code
 

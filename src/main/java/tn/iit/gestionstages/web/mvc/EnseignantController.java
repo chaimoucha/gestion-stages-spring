@@ -1,5 +1,6 @@
 package tn.iit.gestionstages.web.mvc;
 
+import org.springframework.context.annotation.Profile;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -39,6 +40,7 @@ import tn.iit.gestionstages.service.ReunionSuiviService;
 import tn.iit.gestionstages.service.StageService;
 
 @Controller
+@Profile("!rest") // absent du conteneur REST/CSR
 @RequestMapping("/enseignant/{enseignantId}")
 public class EnseignantController {
 

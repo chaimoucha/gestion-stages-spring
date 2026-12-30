@@ -20,16 +20,16 @@ services:
       timeout: 5s
       retries: 20
 
-  # Application Spring Boot
-  app:
+  # Partie SSR (Eya) : pages Thymeleaf -> http://localhost:8080
+  ssr:
     build: .
-    container_name: stages-app
+    container_name: stages-ssr
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy   # attend que MySQL soit pret
     environment:
-      SPRING_PROFILES_ACTIVE: docker
+      SPRING_PROFILES_ACTIVE: docker,ssr
       DB_HOST: db
       DB_PORT: 3306
       DB_NAME: stagesdb
@@ -37,6 +37,31 @@ services:
       DB_PASSWORD: stages
     ports:
       - "8080:8080"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8080"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Partie REST/CSR (Firas) : API JSON et pages JavaScript -> http://localhost:8081
+  rest:
+    build: .
+    container_name: stages-rest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      ssr:
+        condition: service_healthy   # le conteneur SSR cree les tables en premier
+    environment:
+      SPRING_PROFILES_ACTIVE: docker,rest
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: stagesdb
+      DB_USER: stages
+      DB_PASSWORD: stages
+    ports:
+      - "8081:8081"
 
 volumes:
   mysql-data:

@@ -1,5 +1,6 @@
 package tn.iit.gestionstages.config;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +18,7 @@ import java.time.LocalDateTime;
  * Passe par les services : les regles metier sont donc aussi testees au lancement.
  */
 @Component
+@Profile("!rest") // un seul conteneur remplit la base
 public class DataInitializer implements CommandLineRunner {
 
     private final EtudiantRepository etudiantRepository;
