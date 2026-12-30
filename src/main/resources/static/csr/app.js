@@ -6,12 +6,12 @@ const ROLES = { ADMIN: "Administration", ENSEIGNANT: "Enseignant", ETUDIANT: "É
 
 /*
  * Deconnexion : la page /logout de Spring Security exige un jeton CSRF.
- * On le lit dans le formulaire de deconnexion d'une page SSR, puis on envoie le formulaire.
+ * On le lit dans le formulaire de la page /login, puis on envoie le formulaire.
  */
 document.getElementById("deconnexion").addEventListener("submit", async evenement => {
   evenement.preventDefault();
   const formulaire = evenement.target;
-  const page = new DOMParser().parseFromString(await (await fetch("/")).text(), "text/html");
+  const page = new DOMParser().parseFromString(await (await fetch("/login")).text(), "text/html");
   const jeton = page.querySelector('input[name="_csrf"]');
   if (!jeton) {
     window.location.href = "/login";

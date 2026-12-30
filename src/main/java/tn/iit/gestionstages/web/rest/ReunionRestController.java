@@ -1,5 +1,6 @@
 package tn.iit.gestionstages.web.rest;
 
+import org.springframework.context.annotation.Profile;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +18,7 @@ import java.util.List;
  * Chaque ecriture recoit enseignantId : le service verifie qu'il est bien l'encadrant.
  */
 @RestController
+@Profile("!ssr") // absent du conteneur SSR
 @RequestMapping("/api")
 public class ReunionRestController {
 

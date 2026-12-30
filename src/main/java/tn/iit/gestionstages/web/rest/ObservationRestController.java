@@ -1,5 +1,6 @@
 package tn.iit.gestionstages.web.rest;
 
+import org.springframework.context.annotation.Profile;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +14,7 @@ import java.util.List;
 
 /** API REST des observations de l'encadrant. Voir CONTRAT.md, section 6 "Suivi d'un stage". */
 @RestController
+@Profile("!ssr") // absent du conteneur SSR
 @RequestMapping("/api")
 public class ObservationRestController {
 

@@ -1,5 +1,6 @@
 package tn.iit.gestionstages.web.rest;
 
+import org.springframework.context.annotation.Profile;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +27,7 @@ import java.util.Map;
  * gerent leurs erreurs autrement (page error/404, message dans le formulaire).
  */
 @RestControllerAdvice(basePackages = "tn.iit.gestionstages.web.rest")
+@Profile("!ssr") // absent du conteneur SSR
 public class GlobalRestExceptionHandler {
 
     /** Ressource absente -> 404. */
